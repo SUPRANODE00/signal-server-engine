@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D3M13N CAPSULECRAFT // signal-server-engine</title>
+<style>
+  :root{--bg:#080a0f;--panel:#101520;--border:#222c40;--cyan:#00f0ff;--amber:#ffaa00;--green:#00e676;--text:#dce4f2;--muted:#7a88a1}
+  *{box-sizing:border-box;font-family:'Courier New',monospace}
+  body{margin:0;background:var(--bg);color:var(--text);padding:16px}
+  .header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+  .title{font-size:16px;font-weight:bold;color:var(--cyan);letter-spacing:1px}
+  .safeguard-banner{background:rgba(255,170,0,.12);border:1px solid var(--amber);color:var(--amber);padding:10px 14px;font-weight:bold;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:16px;font-size:12px}
+  .uplink-bar{background:var(--panel);border:1px solid var(--border);padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+  input{background:#080a0f;border:1px solid var(--border);color:var(--cyan);padding:6px 10px;flex:1;min-width:240px}
+  button{background:#162033;color:var(--cyan);border:1px solid var(--cyan);padding:6px 12px;cursor:pointer;font-weight:bold;font-size:12px}
+  button:hover{background:var(--cyan);color:#000}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px}
+  .card{background:var(--panel);border:1px solid var(--border);padding:14px;border-radius:4px}
+  .card h3{margin:0 0 10px;font-size:12px;color:var(--muted);text-transform:uppercase}
+  .node-state{font-size:26px;font-weight:bold;color:var(--cyan)}
+  .badge{padding:3px 8px;font-size:11px;border-radius:3px;background:#1c2536}
+  .verified-false{color:var(--amber);border:1px solid var(--amber)}
+  .verified-true{color:var(--green);border:1px solid var(--green)}
+  .metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+  .metric-val{font-size:18px;font-weight:bold;color:var(--green);margin-top:4px}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);white-space:nowrap}
+  th{color:var(--muted)}
+  .note{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="title">D3M13N 𖤐 CAPSULECRAFT // SIGNAL-SERVER-ENGINE</div>
+  <div style="font-size:12px;color:var(--muted)" id="mode-indicator">MODE: BROWSER AUTONOMOUS ENGINE</div>
+</div>
+
+<div class="safeguard-banner">
+  <span id="safeguard-text">[SAFEGUARD ACTIVE] SOURCE: SIMULATION_ENGINE // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK)</span>
+  <span id="utc-clock">--:--:--.---Z</span>
+</div>
+
+<div class="uplink-bar">
+  <span style="font-size:12px;color:var(--muted)">CLOUD DAEMON WS URL:</span>
+  <input id="ws-url" type="text" placeholder="wss://your-daemon.example.com/ws/telemetry" aria-label="Cloud daemon WebSocket URL">
+  <button id="btn-connect" type="button">Connect Daemon</button>
+  <button id="btn-sim" type="button">Browser Sim Mode</button>
+  <button id="btn-pause" type="button">Pause</button>
+</div>
+<p class="note">Standalone on GitHub Pages: the browser engine below is SIMULATED. A cloud daemon is optional and only streams what it records; simulated events are never carrier-verified. Paste an https:// daemon address and it is converted to wss://…/ws/telemetry.</p>
+
+<div class="grid">
+  <div class="card">
+    <h3>ZENITH-01 // Clockwise Origin</h3>
+    <div class="node-state" id="zenith-state">IDLE</div>
+    <p style="font-size:12px;color:var(--muted)">Session ID: <span id="session-id">---</span></p>
+  </div>
+  <div class="card">
+    <h3>SOLAR-02 // Counterclockwise Reciprocal</h3>
+    <div class="node-state" id="solar-state">IDLE</div>
+    <p style="font-size:12px;color:var(--muted)">Status: <span id="verify-badge" class="badge verified-false">SIMULATED ONLY</span></p>
+  </div>
+</div>
+
+<div class="metrics-row">
+  <div class="card"><h3>Monotonic Duration</h3><div class="metric-val" id="m-dur">0.000 s</div></div>
+  <div class="card"><h3>Signaling Latency</h3><div class="metric-val" id="m-lat">0.00 ms</div></div>
+  <div class="card"><h3>Jitter</h3><div class="metric-val" id="m-jit">0.00 ms</div></div>
+  <div class="card"><h3>Packet Loss</h3><div class="metric-val" id="m-loss">0.0 %</div></div>
+</div>
+
+<div class="card">
+  <h3>Shared SHA-256 Event Ledger (Live Stream)</h3>
+  <button id="btn-export" type="button">Export JSON Ledger</button>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Event ID</th><th>Node</th><th>Source</th><th>State</th><th>Timestamp (UTC)</th><th>Duration</th><th>SHA-256 Chain</th></tr></thead>
+      <tbody id="ledger-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+"use strict";
+const records = [];
+let ws = null, simTimer = null, counter = 0, paused = false;
+let prevHash = "0".repeat(64);
+let sessionId = "SESSION-" + Math.random().toString(16).slice(2, 8).toUpperCase();
+let activeStartMono = null;
+const FLOW = [["DIALING",1500],["RINGING",2000],["CONNECTING",1000],["ACTIVE",6000],["HOLD",2500],["ACTIVE",4000],["DISCONNECTED",1000],["IDLE",2000]];
+let flowIdx = 0;
+const $ = id => document.getElementById(id);
+
+setInterval(() => { $("utc-clock").textContent = new Date().toISOString(); }, 50);
+
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cell(text) { const td = document.createElement("td"); td.textContent = String(text ?? ""); return td; }
+
+function renderRecord(rec) {
+  if (!rec || typeof rec !== "object" || rec.type === "pong") return;
+  records.unshift(rec);
+  if (records.length > 60) records.pop();
+  $("session-id").textContent = rec.session_id || "---";
+  if (rec.node_id === "ZENITH-01") $("zenith-state").textContent = rec.state || "IDLE";
+  else if (rec.node_id === "SOLAR-02") $("solar-state").textContent = rec.state || "IDLE";
+  const badge = $("verify-badge"), banner = $("safeguard-text");
+  if (rec.connection_verified === true) {
+    badge.textContent = "CARRIER / OS VERIFIED"; badge.className = "badge verified-true";
+    banner.textContent = "[VERIFIED EVENT] SOURCE: " + rec.source + " // CONNECTION_VERIFIED: TRUE";
+  } else {
+    badge.textContent = "SIMULATED ONLY"; badge.className = "badge verified-false";
+    banner.textContent = "[SAFEGUARD ACTIVE] SOURCE: " + (rec.source || "SIMULATION_ENGINE") + " // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK)";
+  }
+  $("m-dur").textContent = Number(rec.duration_seconds || 0).toFixed(3) + " s";
+  $("m-lat").textContent = Number(rec.latency_ms || 0).toFixed(2) + " ms";
+  $("m-jit").textContent = Number(rec.jitter_ms || 0).toFixed(2) + " ms";
+  $("m-loss").textContent = Number(rec.packet_loss_pct || 0).toFixed(1) + " %";
+  const body = $("ledger-body");
+  body.replaceChildren(...records.slice(0, 15).map(r => {
+    const tr = document.createElement("tr");
+    tr.append(cell(r.event_id), cell(r.node_id), cell(r.source), cell(r.state),
+              cell(r.timestamp_utc), cell(Number(r.duration_seconds || 0) + "s"),
+              cell(String(r.sha256_chain || "").slice(0, 16) + "..."));
+    return tr;
+  }));
+}
+
+async function emitLocalEvent(nodeId, rotation, state, latMs) {
+  counter++;
+  const nowMono = performance.now() / 1000;
+  if (state === "DIALING") {
+    sessionId = "SESSION-" + Math.random().toString(16).slice(2, 8).toUpperCase();
+    activeStartMono = null;
+  } else if (state === "ACTIVE" && activeStartMono === null) activeStartMono = nowMono;
+  const elapsed = activeStartMono !== null ? Number((nowMono - activeStartMono).toFixed(3)) : 0;
+  if (["IDLE", "DISCONNECTED", "FAILED"].includes(state)) activeStartMono = null;
+  const rec = {
+    event_id: "CALL-" + String(counter).padStart(6, "0"),
+    node_id: nodeId, rotation: rotation, session_id: sessionId,
+    event: "CALL_" + state, state: state,
+    timestamp_utc: new Date().toISOString(),
+    monotonic_sec: Number(nowMono.toFixed(4)),
+    source: "SIMULATION_ENGINE", duration_seconds: elapsed,
+    latency_ms: latMs, jitter_ms: Number((latMs * 0.14).toFixed(2)),
+    packet_loss_pct: 0.0, connection_verified: false,
+    external_actions_enabled: false
+  };
+  rec.sha256_chain = await sha256Hex(JSON.stringify(rec) + prevHash);
+  prevHash = rec.sha256_chain;
+  renderRecord(rec);
+}
+
+function startLocalSimulation() {
+  if (ws) { ws.close(); ws = null; }
+  clearTimeout(simTimer); paused = false; $("btn-pause").textContent = "Pause";
+  $("mode-indicator").textContent = "MODE: BROWSER AUTONOMOUS ENGINE (GITHUB PAGES)";
+  const step = async () => {
+    if (paused) { simTimer = setTimeout(step, 500); return; }
+    const [state, holdMs] = FLOW[flowIdx % FLOW.length]; flowIdx++;
+    await emitLocalEvent("ZENITH-01", "CW_ORIGIN", state, 11.4);
+    setTimeout(() => emitLocalEvent("SOLAR-02", "CCW_RECIPROCAL", state === "DIALING" ? "RINGING" : state, 14.8), 180);
+    simTimer = setTimeout(step, holdMs);
+  };
+  step();
+}
+
+function normalizeWsUrl(raw) {
+  let url = raw.trim();
+  if (!url) return null;
+  if (url.startsWith("https://")) url = "wss://" + url.slice(8);
+  else if (url.startsWith("http://")) url = "ws://" + url.slice(7);
+  if (!/^wss?:\/\//.test(url)) return null;
+  const u = new URL(url);
+  if (u.pathname === "/" || u.pathname === "") u.pathname = "/ws/telemetry";
+  return u.toString();
+}
+
+function connectCloudDaemon() {
+  let url;
+  try { url = normalizeWsUrl($("ws-url").value); } catch { url = null; }
+  if (!url) { alert("Enter a valid ws://, wss://, or https:// cloud daemon endpoint."); return; }
+  $("ws-url").value = url;
+  clearTimeout(simTimer);
+  if (ws) ws.close();
+  $("mode-indicator").textContent = "MODE: CONNECTING TO CLOUD DAEMON...";
+  ws = new WebSocket(url);
+  ws.onopen = () => { $("mode-indicator").textContent = "MODE: LIVE CLOUD API DAEMON CONNECTED"; };
+  ws.onmessage = e => { try { renderRecord(JSON.parse(e.data)); } catch { /* ignore non-JSON frames */ } };
+  ws.onclose = () => { $("mode-indicator").textContent = "MODE: DAEMON DISCONNECTED (BROWSER SIM AVAILABLE)"; };
+  ws.onerror = () => { $("mode-indicator").textContent = "MODE: DAEMON CONNECTION ERROR (CHECK URL / CORS / TLS)"; };
+}
+
+function exportLedger() {
+  const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "capsulecraft_signal_ledger_" + Date.now() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+$("btn-connect").addEventListener("click", connectCloudDaemon);
+$("btn-sim").addEventListener("click", startLocalSimulation);
+$("btn-export").addEventListener("click", exportLedger);
+$("btn-pause").addEventListener("click", () => {
+  paused = !paused;
+  $("btn-pause").textContent = paused ? "Resume" : "Pause";
+});
+startLocalSimulation();
+</script>
+</body>
+</html>

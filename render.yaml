@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: d3m13n-signal-server-engine
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://supranode00.github.io
+      - key: OBSERVE_TOKEN
+        generateValue: true
