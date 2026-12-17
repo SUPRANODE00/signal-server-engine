@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D3M13N 𖤐 CAPSULECRAFT — Gallery</title>
+<meta name="description" content="Auto-transition gallery of D3M13N CAPSULECRAFT artwork supplied by Erik Ivan Rivera.">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#f2d7da;font-family:Georgia,'Times New Roman',serif}
+  header,footer{padding:16px 20px;text-align:center}
+  h1{margin:0;color:#ff2233;letter-spacing:2px;font-size:clamp(22px,4vw,38px)}
+  .sub{color:#c98a91;margin-top:6px}
+  nav a{color:#ff8896;margin:0 10px}
+  nav a:focus-visible,button:focus-visible{outline:3px solid #ff2233;outline-offset:2px}
+  .stage{position:relative;max-width:900px;margin:0 auto;height:min(78vh,820px);background:#050505;border:1px solid #5a0d16;overflow:hidden}
+  figure.slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.1s ease;pointer-events:none;display:flex;align-items:center;justify-content:center}
+  figure.slide.active{opacity:1;pointer-events:auto}
+  figure.slide img{max-width:100%;max-height:100%;object-fit:contain}
+  figcaption{position:absolute;left:0;right:0;bottom:0;padding:12px 16px;background:rgba(0,0,0,.82);color:#ffd7db;text-align:center}
+  .controls{display:flex;gap:14px;align-items:center;justify-content:center;padding:14px}
+  button{background:#16060a;color:#ff8896;border:1px solid #ff2233;padding:9px 18px;font-size:16px;cursor:pointer}
+  .dots{display:flex;gap:8px}
+  .dot{width:14px;height:14px;border-radius:50%;padding:0;background:#330a10}
+  .dot[aria-current="true"]{background:#ff2233}
+  .status{text-align:center;color:#c98a91;min-height:1.4em}
+  @media (prefers-reduced-motion:reduce){figure.slide{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>D3M13N 𖤐 CAPSULECRAFT</h1>
+  <div class="sub">Auto-Transition Gallery — artwork supplied by Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT™</div>
+  <nav aria-label="Site">
+    <a href="index.html">Signal Dashboard</a>
+    <a href="tower.html">Black Tower</a>
+    <a href="gallery.html" aria-current="page">Gallery</a>
+    <a href="governance.html">Governance</a>
+  </nav>
+</header>
+<main>
+  <div class="stage" id="stage" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Capsulecraft artwork gallery">
+    <figure class="slide active">
+      <img src="assets/gallery/sigil-spiral.jpg" alt="Red inverted cross and Lucifer sigil beneath a glowing red spiral, flanked by two winged figures on black">
+      <figcaption>Sigil &amp; Spiral — inverted cross, Lucifer sigil, zenith spiral</figcaption>
+    </figure>
+    <figure class="slide">
+      <img src="assets/gallery/black-star.jpg" alt="Black five-pointed star outlined in red over glowing red concentric rings on black" loading="lazy">
+      <figcaption>Black Star — red-ringed star sigil</figcaption>
+    </figure>
+    <figure class="slide">
+      <img src="assets/gallery/crescent-sigil.jpg" alt="Red crescent disc pierced by a lightning rod above an inverted cross and Lucifer sigil on black" loading="lazy">
+      <figcaption>Crescent Sigil — rod, crescent, and gate</figcaption>
+    </figure>
+    <figure class="slide">
+      <img src="assets/gallery/serpent.jpg" alt="Black coiled serpent over a red glowing disc beneath red blackletter text reading Theoretical Savages" loading="lazy">
+      <figcaption>Serpent — Theoretical Savages artwork as supplied</figcaption>
+    </figure>
+    <figure class="slide">
+      <img src="assets/gallery/contract.jpg" alt="Painting of a red horned winged demon presenting a contract document to a seated white-haired elder in red robes" loading="lazy">
+      <figcaption>The Contract — demon and elder at the signing table</figcaption>
+    </figure>
+    <figure class="slide">
+      <img src="assets/gallery/jachin-boaz.jpg" alt="Erik Ivan Rivera forming a triangle with his hands over his face, red text reading Jachin and Boaz with a pentagram sigil between" loading="lazy">
+      <figcaption>Jachin • 𖤐 • Boaz — the two pillars, zenith triangle</figcaption>
+    </figure>
+  </div>
+  <div class="controls">
+    <button id="prev" type="button" aria-label="Previous image">← Prev</button>
+    <div class="dots" id="dots" role="group" aria-label="Choose image"></div>
+    <button id="next" type="button" aria-label="Next image">Next →</button>
+    <button id="toggle" type="button" aria-pressed="false">Pause</button>
+  </div>
+  <p class="status" id="status" aria-live="polite"></p>
+</main>
+<footer>
+  <p>Images re-encoded for the web; metadata stripped. Personal identifiers in supplied photos are redacted before publishing.
+  Simulated/demo presentation only — <code>external_actions_enabled=false</code>.</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var slides=[].slice.call(document.querySelectorAll(".slide"));
+  var dotsBox=document.getElementById("dots");
+  var status=document.getElementById("status");
+  var toggle=document.getElementById("toggle");
+  var stage=document.getElementById("stage");
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var i=0, timer=null, userPaused=reduced, hovering=false;
+  var dots=slides.map(function(_,n){
+    var b=document.createElement("button");
+    b.type="button"; b.className="dot";
+    b.setAttribute("aria-label","Go to image "+(n+1)+" of "+slides.length);
+    b.addEventListener("click",function(){show(n);restart();});
+    dotsBox.appendChild(b); return b;
+  });
+  function caption(n){return slides[n].querySelector("figcaption").textContent;}
+  function show(n){
+    i=(n+slides.length)%slides.length;
+    slides.forEach(function(s,k){s.classList.toggle("active",k===i);});
+    dots.forEach(function(d,k){d.setAttribute("aria-current",k===i?"true":"false");});
+    status.textContent="Image "+(i+1)+" of "+slides.length+": "+caption(i);
+  }
+  function playing(){return !userPaused && !hovering && !document.hidden;}
+  function restart(){
+    if(timer){clearInterval(timer);timer=null;}
+    if(playing()){timer=setInterval(function(){show(i+1);},4000);}
+    toggle.textContent=userPaused?"Play":"Pause";
+    toggle.setAttribute("aria-pressed",userPaused?"true":"false");
+  }
+  document.getElementById("prev").addEventListener("click",function(){show(i-1);restart();});
+  document.getElementById("next").addEventListener("click",function(){show(i+1);restart();});
+  toggle.addEventListener("click",function(){userPaused=!userPaused;restart();});
+  ["mouseenter","focusin","touchstart"].forEach(function(ev){
+    stage.addEventListener(ev,function(){hovering=true;restart();},{passive:true});
+  });
+  ["mouseleave","focusout","touchend"].forEach(function(ev){
+    stage.addEventListener(ev,function(){hovering=false;restart();},{passive:true});
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="ArrowLeft"){show(i-1);restart();}
+    else if(e.key==="ArrowRight"){show(i+1);restart();}
+  });
+  document.addEventListener("visibilitychange",restart);
+  if(reduced){status.textContent="Auto-transition off (reduced motion). ";}
+  show(0); restart();
+})();
+</script>
+</body>
+</html>

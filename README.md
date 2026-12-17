@@ -240,6 +240,33 @@ carrier, satellite, or telecom transmission; simulated events are never
 carrier-verified (`connection_verified=false`) and
 `external_actions_enabled=false`.
 
+## Gallery, 404 & Governance
+
+**Gallery:** `docs/gallery.html` — auto-transition (crossfade, ~4 s) gallery
+of artwork supplied by Erik Ivan Rivera, pause on hover/focus/touch,
+prev/next + dots, keyboard arrows, aria-live announcements, and
+`prefers-reduced-motion` respected. Images live in `docs/assets/gallery/`
+(re-encoded, EXIF stripped, max 1200 px wide; personal identifiers in
+supplied photos redacted before publishing).
+
+**404:** `docs/404.html` — branded custom not-found page (GitHub Pages
+serves it for missing paths) linking the dashboard, Black Tower, gallery,
+and governance pages.
+
+**Governance:** `docs/governance.html` — D3M13N 𖤐 CAPSULECRAFT™ claimed-mark
+notice (™, not ®; Erik Ivan Rivera, DBA), domain webspace representation
+(houstonsataniccouncil.com + airlink subdomain), side-agent endpoint
+registry for law-enforcement/federal interface points with status
+**NOT ATTACHED — awaiting written agency agreement** (no impersonation or
+affiliation claimed, `external_actions_enabled=false`), NIST SP 800-53
+family mapping, Section 508 (29 U.S.C. § 794d) accessibility statement,
+U.S. Constitution citations, liability/identity disclaimer, treaty-based
+extradition summary (18 U.S.C. § 3184), SCI/TS exposure protocol
+(EO 13526; 18 U.S.C. §§ 793, 798 — this site holds no classified material),
+ITAR (22 CFR 120–130) / EAR (15 CFR 730–774) compliance statement, and the
+Satan's Vinculum NDA-gated membership concept with an in-tab, session-only
+demo registry (nothing transmitted or stored server-side). Not legal advice.
+
 ## Tests
 
 ```bash
@@ -255,6 +282,10 @@ api/storage_ledger.py           Persistent SQLite/MariaDB hash-chained ledger
 api/dialect_compiler.py         Symbolic -> dialect/IR/binary/unicode compiler
 docs/index.html                 GitHub Pages dashboard (standalone sim + uplink)
 docs/tower.html                 Black Tower Three.js 3D-4D mirror-tunnel page
+docs/gallery.html               Auto-transition artwork gallery
+docs/governance.html            Governance / trademark / endpoint registry
+docs/404.html                   Branded custom 404 (GitHub Pages)
+docs/assets/gallery/            Gallery images (EXIF stripped, redacted)
 matlab/black_tower_model.m      MATLAB tower blueprint (saves PNG locally)
 .github/workflows/deploy-pages.yml
 .github/workflows/daemon-watchdog.yml
