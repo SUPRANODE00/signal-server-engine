@@ -88,6 +88,25 @@ blocks external database connections, so a cloud daemon cannot write to
 it directly. On first start with an empty database, an existing JSONL
 ledger is imported once, preserving the hash chain.
 
+## IONOS read-only bridge
+
+`ionos_web/ionos_api_bridge.php` is a read-only HTTPS bridge for an IONOS
+webspace that can reach its MariaDB service locally. Configure these
+environment variables in the hosting control panel; do not commit them or
+put real credentials in repository files:
+
+- `MARIADB_HOST`, `MARIADB_PORT`, `MARIADB_DATABASE`, `MARIADB_USER`,
+  `MARIADB_PASS`
+- `IONOS_BRIDGE_TOKEN` — a separate high-entropy token sent as
+  `X-Capsulecraft-Token`
+- `CORS_ORIGINS` — comma-separated exact origins; defaults to this
+  project's GitHub Pages origin
+
+The bridge exposes authenticated `GET ?action=health` and
+`GET ?action=ledger&limit=25` only. It rejects other origins, does not
+allow wildcard CORS, and never accepts writes. Set a new MariaDB password
+in the host's secret configuration; never reuse a password posted in chat.
+
 ## Deploy the cloud daemon
 
 **Render:** New → Web Service → connect this repository. `render.yaml`
