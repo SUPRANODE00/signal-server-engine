@@ -18,7 +18,10 @@
 #   OBSERVE_TOKEN=<token from your daemon host> \
 #   bash scripts/android_telecom_bridge.sh [--once] [--dry-run] [DAEMON_URL]
 #
-# Env: DAEMON_URL (default http://127.0.0.1:8090), NODE_ID
+# Env: DAEMON_URL (default http://127.0.0.1:8090), OBSERVE_PATH
+# (default /api/observe; for the IONOS PHP bridge use DAEMON_URL=
+# https://houstonsataniccouncil.com and OBSERVE_PATH=
+# /ionos_api_bridge.php?action=observe), NODE_ID
 # (default ANDROID-EDGE-01), OBSERVE_TOKEN or CAPSULECRAFT_INGEST_TOKEN
 # (env only, no default; without it the daemon records events UNVERIFIED).
 set -u
@@ -35,6 +38,7 @@ for arg in "$@"; do
   esac
 done
 DAEMON_URL="${DAEMON_URL%/}"
+OBSERVE_PATH="${OBSERVE_PATH:-/api/observe}"
 NODE_ID="${NODE_ID:-ANDROID-EDGE-01}"
 case "$NODE_ID" in
   *[!A-Za-z0-9._-]*|"") echo "Invalid NODE_ID: $NODE_ID" >&2; exit 2 ;;
@@ -75,18 +79,18 @@ post_state() {
   local state="$1"
   local payload="{\"node_id\":\"$NODE_ID\",\"state\":\"$state\",\"latency_ms\":0,\"connection_verified\":true}"
   if [ "$DRY_RUN" -eq 1 ]; then
-    echo "[dry-run] POST $DAEMON_URL/api/observe $payload"
+    echo "[dry-run] POST $DAEMON_URL$OBSERVE_PATH $payload"
     return 0
   fi
   local -a headers=(-H 'Content-Type: application/json')
   if [ -n "$TOKEN" ]; then
     headers+=(-H "X-Observe-Token: $TOKEN")
   fi
-  curl -fsS -X POST "$DAEMON_URL/api/observe" "${headers[@]}" -d "$payload" >/dev/null
+  curl -fsS -X POST "$DAEMON_URL$OBSERVE_PATH" "${headers[@]}" -d "$payload" >/dev/null
 }
 
 LAST_STATE=""
-echo "[CAPSULECRAFT] Monitoring local Android call state -> $DAEMON_URL/api/observe (state only, no caller ID)"
+echo "[CAPSULECRAFT] Monitoring local Android call state -> $DAEMON_URL$OBSERVE_PATH (state only, no caller ID)"
 while true; do
   STATE="$(read_call_state)" || unavailable "termux-telephony-deviceinfo missing or call_state unreadable (Termux:API companion not available)."
   if [ "$STATE" != "$LAST_STATE" ]; then

@@ -88,25 +88,6 @@ blocks external database connections, so a cloud daemon cannot write to
 it directly. On first start with an empty database, an existing JSONL
 ledger is imported once, preserving the hash chain.
 
-## IONOS read-only bridge
-
-`ionos_web/ionos_api_bridge.php` is a read-only HTTPS bridge for an IONOS
-webspace that can reach its MariaDB service locally. Configure these
-environment variables in the hosting control panel; do not commit them or
-put real credentials in repository files:
-
-- `MARIADB_HOST`, `MARIADB_PORT`, `MARIADB_DATABASE`, `MARIADB_USER`,
-  `MARIADB_PASS`
-- `IONOS_BRIDGE_TOKEN` — a separate high-entropy token sent as
-  `X-Capsulecraft-Token`
-- `CORS_ORIGINS` — comma-separated exact origins; defaults to this
-  project's GitHub Pages origin
-
-The bridge exposes authenticated `GET ?action=health` and
-`GET ?action=ledger&limit=25` only. It rejects other origins, does not
-allow wildcard CORS, and never accepts writes. Set a new MariaDB password
-in the host's secret configuration; never reuse a password posted in chat.
-
 ## Deploy the cloud daemon
 
 **Render:** New → Web Service → connect this repository. `render.yaml`
@@ -146,6 +127,63 @@ bash scripts/android_telecom_bridge.sh          # poll loop
 bash scripts/android_telecom_bridge.sh --once --dry-run   # test, no POST
 ```
 
+## IONOS PHP MariaDB bridge (no Python container)
+
+`ionos_web/ionos_api_bridge.php` runs on the IONOS webspace itself, so
+it reaches MariaDB internally — IONOS blocks external database
+connections, which is why a cloud daemon cannot write there directly.
+It serves the same ledger contract (`?action=health`, `?action=ledger`,
+`?action=verify-chain`, `POST ?action=observe`) with the same
+safeguards: verified only with the server-side observe token, simulated
+never verified, `external_actions_enabled: false`, and a hash chain
+byte-compatible with the Python daemon. Requires PHP 8+ with PDO MySQL.
+Note: bridge records stamp `monotonic_sec` with server epoch seconds
+(wall clock, rounded to 4 decimals), unlike the daemon's
+process-monotonic clock.
+
+Deploy order:
+
+1. **Rotate the MariaDB password** in the IONOS panel first if it was
+   ever pasted into chat or a screenshot — treat it as exposed.
+2. Copy `ionos_web/bridge_config.example.php` to
+   `private/bridge_config.php` **above the web root** on IONOS and fill
+   in the real host/database/user/new password and an invented
+   `observe_token` only in that server-side copy. This repository is
+   public (a "private branch" in it is still public), so real values
+   never go in git, `.env` files in the repo, or chat.
+3. Upload the bridge to the web root via SFTP (placeholders shown;
+   use your IONOS SFTP user/host from the panel):
+
+   ```bash
+   sftp -P 22 REPLACE_ME_SFTP_USER@REPLACE_ME_SFTP_HOST
+   # then at the sftp prompt:
+   put ionos_web/ionos_api_bridge.php
+   bye
+   ```
+
+4. Test it:
+
+   ```bash
+   curl -s "https://houstonsataniccouncil.com/ionos_api_bridge.php?action=health"
+   curl -s "https://houstonsataniccouncil.com/ionos_api_bridge.php?action=verify-chain"
+   ```
+
+   `{"status":"UNCONFIGURED"}` (HTTP 503) means the private config is
+   missing or still holds placeholders — by design it reveals nothing
+   else.
+5. Point the Android bridge straight at it (no Python container):
+
+   ```bash
+   DAEMON_URL=https://houstonsataniccouncil.com \
+   OBSERVE_PATH='/ionos_api_bridge.php?action=observe' \
+   OBSERVE_TOKEN=<the observe_token from your private config> \
+   bash scripts/android_telecom_bridge.sh
+   ```
+
+   Termux:Boot auto-streaming is **not** built: the Google Play Termux
+   build has no Termux:API companion, so there is no live call state to
+   stream on boot — the manual bridge remains the working path there.
+
 ## Watchdog workflow
 
 `.github/workflows/daemon-watchdog.yml` runs every 15 minutes (and on
@@ -182,6 +220,10 @@ Dockerfile / render.yaml / fly.toml
 scripts/audit_ledger.sh         POSIX ledger audit
 scripts/termux_observe_bridge.sh    Manual one-state bridge
 scripts/android_telecom_bridge.sh   Termux:API state polling bridge
+ionos_web/ionos_api_bridge.php      IONOS PHP MariaDB bridge (PDO)
+ionos_web/bridge_config.example.php Placeholder config template
+.env.example                    Placeholder local daemon env template
 tests/test_daemon.py
 tests/test_storage_ledger.py
+tests/test_php_bridge_encoding.py
 ```
