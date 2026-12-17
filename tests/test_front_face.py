@@ -68,10 +68,10 @@ class FrontFaceTests(unittest.TestCase):
                 "https://supranode00.github.io/signal-server-engine/" + page,
                 sitemap, page)
 
-    def test_gallery_nine_refs(self):
+    def test_gallery_eight_refs(self):
         html = read(DOCS, "gallery.html")
         refs = re.findall(r'src="assets/gallery/([^"]+)"', html)
-        self.assertEqual(len(refs), 9)
+        self.assertEqual(len(refs), 8)
         for ref in refs:
             self.assertTrue(
                 os.path.isfile(os.path.join(DOCS, "assets", "gallery", ref)),

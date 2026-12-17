@@ -8,8 +8,7 @@ DOCS = os.path.join(ROOT, "docs")
 GALLERY_DIR = os.path.join(DOCS, "assets", "gallery")
 IMAGES = [
     "sigil-spiral.jpg", "black-star.jpg", "crescent-sigil.jpg",
-    "serpent.jpg", "contract.jpg", "jachin-boaz.jpg",
-    "jachin-boaz-pillars.jpg", "houston-satanic-council-seal.jpg",
+    "serpent.jpg", "contract.jpg", "jachin-boaz-pillars.jpg", "houston-satanic-council-seal.jpg",
     "houston-gothic-arch.jpg",
 ]
 
