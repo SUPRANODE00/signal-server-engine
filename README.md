@@ -201,6 +201,45 @@ a notice and the workflow still passes.
 sh scripts/audit_ledger.sh logs/activeline_ledger.jsonl
 ```
 
+## Dialect compiler + Black Tower (SIMULATED)
+
+Symbolic/metaphorical phrases auto-interpret into architectural developer
+dialect tokens, AI-compiler IR ops, a source-script equivalent, binary
+(hex/base64/bits), unicode codepoints, and a simulated signal-carrier
+frame — a 7-tier parallel-tunnel mirror stack
+(`symbolic → dialect → compiler_ir → source_script → binary → unicode →
+carrier_frame`). Each mirror tier carries a SHA-256 trace hash linked to
+the previous tier (trace-signal continuity), a
+`urn:capsulecraft:mirror:<tier>:<hash>` URI, and a
+`tower.html#mirror-<tier>` URL. Unknown words compile as `LITERAL(...)`,
+never dropped.
+
+```bash
+python -m api.dialect_compiler "D3M13N black tower zenith mirror capsule"
+```
+
+`ContainerBufferCapsule` snapshots origin alignment and auto-restores
+after corruption; `AdaptiveCore` detects simulated shorts, auto-restarts,
+reroutes the symbolic carrier channel, and logs the trace.
+
+**Black Tower page:** `docs/tower.html` (linked from the dashboard) —
+Three.js black-background 3D-4D window: black tapered tower, red
+vertical stripe, antenna/lightning rod with intermittent pulsating red
+beacon, zenith axis, radar sweep, 7 mirror-tunnel rings, orbiting
+shadow-realm endpoints (celestial/nocturnal/infernal/eternal/
+amphibian-fly), expandable tomspace capsule, live UTC + Houston clocks,
+in-browser dialect compiler, endpoint traverse-travel (click a tier),
+inject-short / corrupt / auto-restore controls. Optional
+`?daemon=https://…` health probe; failure shows UNAVAILABLE.
+
+**MATLAB:** `matlab/black_tower_model.m` renders the same blueprint and
+saves `black_tower.png` (requires local MATLAB, not run in CI).
+
+Boundaries: everything here is labelled SIMULATED. No live over-the-air,
+carrier, satellite, or telecom transmission; simulated events are never
+carrier-verified (`connection_verified=false`) and
+`external_actions_enabled=false`.
+
 ## Tests
 
 ```bash
@@ -213,7 +252,10 @@ python -m unittest discover -s tests -v
 ```
 api/daemon_server.py            FastAPI + WebSocket + REST daemon
 api/storage_ledger.py           Persistent SQLite/MariaDB hash-chained ledger
+api/dialect_compiler.py         Symbolic -> dialect/IR/binary/unicode compiler
 docs/index.html                 GitHub Pages dashboard (standalone sim + uplink)
+docs/tower.html                 Black Tower Three.js 3D-4D mirror-tunnel page
+matlab/black_tower_model.m      MATLAB tower blueprint (saves PNG locally)
 .github/workflows/deploy-pages.yml
 .github/workflows/daemon-watchdog.yml
 Dockerfile / render.yaml / fly.toml
