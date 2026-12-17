@@ -4,7 +4,9 @@ Safeguards (by design, not configuration):
 - SIMULATION_ENGINE events always carry connection_verified=False.
 - A client cannot self-assert verification: /api/observe only records
   connection_verified=True when the request presents the server-side
-  OBSERVE_TOKEN (header X-Observe-Token). Without a configured token,
+  OBSERVE_TOKEN (header X-Observe-Token or X-Capsulecraft-Token;
+  CAPSULECRAFT_INGEST_TOKEN is accepted as an env alias). Without a
+  configured token,
   observed events are recorded unverified.
 - external_actions_enabled is always False; this daemon only records
   and streams events, it never places calls or contacts a carrier.
@@ -24,6 +26,11 @@ from enum import Enum
 from fastapi import FastAPI, Header, Query, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+try:
+    from api.storage_ledger import PersistentLedger
+except ImportError:  # running inside api/ directly
+    from storage_ledger import PersistentLedger
 
 STATE_FLOW = [
     ("DIALING", 1.5),
@@ -57,43 +64,27 @@ class ObservedEvent(BaseModel):
 
 
 class SignalServerEngine:
-    def __init__(self, log_path=None):
+    def __init__(self, log_path=None, db_path=None, database_url=None):
+        """log_path = JSONL mirror; db_path/database_url = persistent ledger.
+
+        Tests pass temp paths for both so real logs are never touched.
+        """
         self.log_path = log_path or os.environ.get(
             "LEDGER_PATH", "logs/activeline_ledger.jsonl"
         )
         parent = os.path.dirname(self.log_path)
         if parent:
             os.makedirs(parent, exist_ok=True)
-        self.prev_hash = "0" * 64
-        self.event_counter = 0
+        self.ledger = PersistentLedger(db_path=db_path, database_url=database_url)
+        # One-time migration: an existing JSONL ledger seeds an empty DB,
+        # preserving the hash chain exactly.
+        self.ledger.migrate_jsonl(self.log_path)
+        self.prev_hash, self.event_counter = self.ledger.get_last_state()
         self.session_id = f"SESSION-{uuid.uuid4().hex[:6].upper()}"
         self.active_start_mono = None
         self.clients = set()
-        self.recent_events = []
+        self.recent_events = self.ledger.fetch_recent(limit=100)
         self._lock = threading.Lock()
-        self._restore_chain()
-
-    def _restore_chain(self):
-        """Resume counter/hash from an existing ledger so the chain survives restarts."""
-        if not os.path.exists(self.log_path):
-            return
-        try:
-            with open(self.log_path, encoding="utf-8") as f:
-                for line in f:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    try:
-                        rec = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    self.event_counter += 1
-                    if isinstance(rec.get("sha256_chain"), str):
-                        self.prev_hash = rec["sha256_chain"]
-                    self.recent_events.insert(0, rec)
-            self.recent_events = self.recent_events[:100]
-        except OSError:
-            pass
 
     def _hash_record(self, payload: dict) -> str:
         raw = json.dumps(payload, sort_keys=True) + self.prev_hash
@@ -149,6 +140,7 @@ class SignalServerEngine:
                 "external_actions_enabled": False,
             }
             record["sha256_chain"] = self._hash_record(record)
+            self.ledger.append(record)
             with open(self.log_path, "a", encoding="utf-8") as f:
                 f.write(json.dumps(record) + "\n")
             self.recent_events.insert(0, record)
@@ -212,7 +204,7 @@ app.add_middleware(
     allow_origins=_origins,
     allow_credentials=False,
     allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type", "X-Observe-Token"],
+    allow_headers=["Content-Type", "X-Observe-Token", "X-Capsulecraft-Token"],
 )
 
 
@@ -224,25 +216,47 @@ async def health():
         "mode": "SIMULATION_ENGINE + OBSERVE_INGEST",
         "connection_verified_default": False,
         "external_actions_enabled": False,
-        "observe_token_configured": bool(os.environ.get("OBSERVE_TOKEN")),
+        "observe_token_configured": bool(_configured_observe_token()),
+        "storage_backend": engine.ledger.backend,
+        "tip_hash": engine.prev_hash[:16],
         "active_ws_clients": len(engine.clients),
         "total_events": engine.event_counter,
     }
 
 
+@app.get("/api/verify-chain")
+async def verify_chain():
+    """Cryptographic audit: recompute the full SHA-256 chain from storage."""
+    return engine.ledger.verify_integrity()
+
+
 @app.get("/api/ledger")
 async def get_ledger(limit: int = Query(default=25, ge=1, le=100)):
-    return {"events": engine.recent_events[:limit]}
+    return {"events": engine.ledger.fetch_recent(limit=limit)}
+
+
+def _configured_observe_token() -> str:
+    """Server-side token from env only; no default. Alias accepted."""
+    return os.environ.get("OBSERVE_TOKEN") or os.environ.get(
+        "CAPSULECRAFT_INGEST_TOKEN", ""
+    )
 
 
 @app.post("/api/observe")
 async def ingest_observed(
     obs: ObservedEvent,
     x_observe_token: str | None = Header(default=None),
+    x_capsulecraft_token: str | None = Header(default=None),
 ):
-    configured = os.environ.get("OBSERVE_TOKEN", "")
-    token_ok = bool(configured) and bool(x_observe_token) and hmac.compare_digest(
-        x_observe_token, configured
+    # A missing/wrong token never rejects the event and never verifies it:
+    # it is recorded UNVERIFIED. Verification is server-side only.
+    configured = _configured_observe_token()
+    presented = next(
+        (h for h in (x_observe_token, x_capsulecraft_token) if isinstance(h, str) and h),
+        "",
+    )
+    token_ok = bool(configured) and bool(presented) and hmac.compare_digest(
+        presented, configured
     )
     rec = engine.emit_event(
         node_id=obs.node_id,
@@ -261,7 +275,7 @@ async def telemetry_ws(websocket: WebSocket):
     await websocket.accept()
     engine.clients.add(websocket)
     try:
-        for rec in reversed(engine.recent_events[:10]):
+        for rec in reversed(engine.ledger.fetch_recent(limit=15)):
             await websocket.send_text(json.dumps(rec))
         while True:
             msg = await websocket.receive_text()

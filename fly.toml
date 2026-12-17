@@ -8,6 +8,10 @@ primary_region = "iad"
 [env]
   PORT = "8090"
   CORS_ORIGINS = "https://supranode00.github.io"
+  # SQLite ledger path. Without a Fly volume mounted over logs/ this is
+  # ephemeral and resets when the machine is replaced; attach a volume
+  # (fly volumes create) or set DATABASE_URL via `fly secrets set`.
+  LEDGER_DB_PATH = "logs/capsulecraft_ledger.db"
 
 [http_service]
   internal_port = 8090
