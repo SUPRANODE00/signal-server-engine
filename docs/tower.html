@@ -51,7 +51,10 @@
     <button id="corruptBtn">Corrupt Capsule</button>
     <button id="restoreBtn">Auto-Restore Origin</button>
     <button id="tomBtn">Expand Tomspace Capsule</button>
-    <div><a href="index.html">← Signal-Server Dashboard</a> · <a href="gallery.html">Gallery</a> · <a href="governance.html">Governance</a></div>
+    <button id="triggerBtn" aria-pressed="false">⚡ TRIGGER LIGHT CIRCUITRY</button>
+    <button id="deenergizeBtn">De-energize</button>
+    <div style="font-size:12px">Light circuitry: <span id="circuit" aria-live="polite">DE-ENERGIZED (SIMULATED)</span></div>
+    <div><a href="index.html">← Signal-Server Dashboard</a> · <a href="gallery.html">Gallery</a> · <a href="governance.html">Governance</a> · <a href="front-face.html">Front Face</a></div>
   </div>
   <div class="panel">
     <div class="sim">DIALECT COMPILER — symbolic → dialect → IR → source → binary → unicode → carrier (SIMULATED)</div>
@@ -178,6 +181,31 @@ function traverse(i) {
 }
 $("tomBtn").onclick = () => { tomExpanded = !tomExpanded;
   if (window.__tom) window.__tom(tomExpanded); };
+
+// Light circuitry trigger: stripe -> beacon -> radar -> mirror rings (SIMULATED).
+window.__circuitLevel = 0;
+const CIRCUIT_STEPS = ["RED STRIPE ENERGIZED","BEACON IGNITION","RADAR SWEEP LIVE",
+                       "MIRROR RINGS ENERGIZED"];
+let circuitTimers = [];
+function setCircuit(level, label) {
+  window.__circuitLevel = level;
+  $("circuit").textContent = label + " (SIMULATED)";
+  $("triggerBtn").setAttribute("aria-pressed", level > 0 ? "true" : "false");
+}
+$("triggerBtn").onclick = () => {
+  circuitTimers.forEach(clearTimeout); circuitTimers = [];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced) { setCircuit(4, "FULLY ENERGIZED — instant state (reduced motion)"); return; }
+  setCircuit(0, "ENERGIZING…");
+  CIRCUIT_STEPS.forEach((label, i) => {
+    circuitTimers.push(setTimeout(() =>
+      setCircuit(i + 1, i === 3 ? "FULLY ENERGIZED — " + label : label), 650 * (i + 1)));
+  });
+};
+$("deenergizeBtn").onclick = () => {
+  circuitTimers.forEach(clearTimeout); circuitTimers = [];
+  setCircuit(0, "DE-ENERGIZED");
+};
 compile();
 
 try {
@@ -284,12 +312,17 @@ try {
     const phase = t % 2.4;
     const pulse = Math.max(0, Math.sin(phase * Math.PI * 2)) *
                   (phase < 1.2 ? 1 : .25);
-    glow.intensity = pulse * 260;
-    beacon.scale.setScalar(1 + pulse * .55);
-    halo.material.opacity = .06 + pulse * .3;
-    halo.scale.setScalar(1 + pulse * .8);
-    radar.rotation.z = -t * .9;
-    rings.forEach((r,i) => { r.rotation.z = t * (i % 2 ? -.16 : .16); });
+    const lvl = window.__circuitLevel || 0; // light circuitry 0..4
+    stripe.material.color.setRGB(lvl >= 1 ? 1 : .45, lvl >= 1 ? .12 : .03, lvl >= 1 ? .16 : .05);
+    const beaconBoost = lvl >= 2 ? 1.9 : 1;
+    glow.intensity = pulse * 260 * beaconBoost;
+    beacon.scale.setScalar(1 + pulse * .55 * beaconBoost);
+    halo.material.opacity = (.06 + pulse * .3) * (lvl >= 2 ? 1.7 : 1);
+    halo.scale.setScalar(1 + pulse * .8 * beaconBoost);
+    radar.material.opacity = lvl >= 3 ? .95 : .5;
+    radar.rotation.z = -t * (lvl >= 3 ? 1.7 : .9);
+    rings.forEach((r,i) => { r.rotation.z = t * (i % 2 ? -.16 : .16);
+      if (focusTier < 0) r.material.opacity = lvl >= 4 ? .95 : .65; });
     nodes.forEach((g,i) => {
       const a = t * .22 + i * (Math.PI * 2 / realms.length);
       g.position.set(Math.cos(a) * 10.5, 6 + Math.sin(t*.7 + i) * 2.2,

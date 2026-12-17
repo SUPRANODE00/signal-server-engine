@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D3M13N 𖤐 CAPSULECRAFT — Front Face</title>
+<meta name="description" content="Front-face firewall model: island, golden core, lake-of-fire, infrared-node-mesh greenhouse, ENU zenith-axis compartment, light circuitry trigger. SIMULATED symbolic model by Erik Ivan Rivera.">
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#f5e3c8;font-family:Georgia,'Times New Roman',serif}
+  header,footer{padding:16px 20px;text-align:center}
+  h1{margin:0;color:#ff2233;letter-spacing:2px;font-size:clamp(22px,4vw,38px)}
+  .sub{color:#d8a860;margin-top:6px}
+  nav a{color:#ff8896;margin:0 10px}
+  a{color:#ff8896}
+  nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #ffcc33;outline-offset:2px}
+  main{max-width:980px;margin:0 auto;padding:0 16px 24px}
+  section{border:1px solid #5a3a0d;background:#0a0503;padding:16px;margin:16px 0}
+  h2{color:#ffcc33;margin-top:0;letter-spacing:1px}
+  button{background:#1a0d03;color:#ffcc33;border:1px solid #ffaa00;padding:9px 16px;font-size:15px;cursor:pointer;margin:4px}
+  button[aria-pressed="true"]{background:#4a2403}
+  #triggerBtn{font-size:19px;font-weight:bold;padding:14px 26px;border:2px solid #ff2233;color:#ffe9a8;background:#2a060a;letter-spacing:1px}
+  input{background:#000;color:#ffe9a8;border:1px solid #aa7700;padding:7px;width:110px}
+  label{margin-right:12px}
+  canvas{display:block;width:100%;max-width:900px;margin:0 auto;background:#000;border:1px solid #5a3a0d}
+  .readout{font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffd7db;white-space:pre-wrap;word-break:break-word}
+  .sim{color:#ff8896;font-weight:bold}
+  table{border-collapse:collapse;width:100%}
+  td,th{border:1px solid #5a3a0d;padding:6px 10px;text-align:left}
+  .trace-node{fill:#1a0d03;stroke:#aa7700;stroke-width:2}
+  .trace-node.lit{fill:#ffaa00;stroke:#ffe9a8}
+  .trace-path{stroke:#5a3a0d;stroke-width:3;fill:none}
+  .trace-path.lit{stroke:#ffcc33}
+  .trace-label{fill:#f5e3c8;font-size:12px;font-family:Georgia,serif}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>D3M13N 𖤐 CAPSULECRAFT</h1>
+  <div class="sub">FRONT FACE // FIREWALL // LAKE-OF-FIRE // GOLDEN CORE // ZENITH-AXIS ENU</div>
+  <nav aria-label="Site">
+    <a href="index.html">Signal Dashboard</a>
+    <a href="tower.html">Black Tower</a>
+    <a href="gallery.html">Gallery</a>
+    <a href="governance.html">Governance</a>
+    <a href="front-face.html" aria-current="page">Front Face</a>
+  </nav>
+  <p class="sim">SIMULATED symbolic model — in-tab only. No live transmission, tracking, or external action.
+  <code>external_actions_enabled=false</code></p>
+</header>
+<main>
+
+<section aria-labelledby="scene-h">
+  <h2 id="scene-h">Island · Golden Core · Lake-of-Fire</h2>
+  <p>The front face is the firewall: a reactive symbolic crocodile-filled lake-of-fire
+  surrounding the island and its golden core — the sacred infrared-node-mesh greenhouse —
+  with proton/electron orbits around the core and the Jachin / Boaz pillar circuits
+  standing at either side of the zenith-axis.</p>
+  <canvas id="scene" width="900" height="520" role="img"
+    aria-label="Simulated scene: island with golden core inside a lake-of-fire ring guarded by symbolic crocodiles, infrared mesh greenhouse dome, firewall ring, Jachin and Boaz pillars, zenith beam when energized"></canvas>
+  <p>
+    <button id="triggerBtn" type="button" aria-pressed="false">⚡ TRIGGER LIGHT CIRCUITRY</button>
+    <button id="deenergizeBtn" type="button">De-energize / Reset</button>
+    <button id="shortBtn" type="button">Inject Short (auto-restart)</button>
+  </p>
+  <p class="readout" id="circuitStatus" aria-live="polite">Circuitry: DE-ENERGIZED · Breaker: OPEN · Restarts: 0</p>
+  <svg id="trace" viewBox="0 0 900 120" width="100%" role="img"
+       aria-label="Light circuitry trace diagram: core, greenhouse mesh, lake-of-fire, pillars, zenith beam, beacon lighting in sequence">
+    <path class="trace-path" id="tp0" d="M70 60 H200"/><path class="trace-path" id="tp1" d="M240 60 H370"/>
+    <path class="trace-path" id="tp2" d="M410 60 H540"/><path class="trace-path" id="tp3" d="M580 60 H710"/>
+    <path class="trace-path" id="tp4" d="M750 60 H840"/>
+    <g id="tn0"><circle class="trace-node" cx="50" cy="60" r="20"/><text class="trace-label" x="50" y="100" text-anchor="middle">GOLDEN CORE</text></g>
+    <g id="tn1"><circle class="trace-node" cx="220" cy="60" r="20"/><text class="trace-label" x="220" y="100" text-anchor="middle">IR-MESH DOME</text></g>
+    <g id="tn2"><circle class="trace-node" cx="390" cy="60" r="20"/><text class="trace-label" x="390" y="100" text-anchor="middle">LAKE-OF-FIRE</text></g>
+    <g id="tn3"><circle class="trace-node" cx="560" cy="60" r="20"/><text class="trace-label" x="560" y="100" text-anchor="middle">JACHIN·BOAZ</text></g>
+    <g id="tn4"><circle class="trace-node" cx="730" cy="60" r="20"/><text class="trace-label" x="730" y="100" text-anchor="middle">ZENITH BEAM</text></g>
+    <g id="tn5"><circle class="trace-node" cx="860" cy="60" r="20"/><text class="trace-label" x="860" y="100" text-anchor="middle">BEACON</text></g>
+  </svg>
+  <p class="readout" id="voltReadout">Bus: 0.0 V · Draw: 0.00 A (SIMULATED symbolic readouts)</p>
+</section>
+
+<section aria-labelledby="enu-h">
+  <h2 id="enu-h">Zenith-Axis ENU Compartment</h2>
+  <p>East / North / Up meters in the aligned zenith-axis spatial (ENU) frame.
+  Defaults are coarse synthetic values; enter only coarse values you choose to supply —
+  nothing is tracked, stored, or transmitted.</p>
+  <p>
+    <label>East (m) <input id="enuE" type="number" step="any" value="0"></label>
+    <label>North (m) <input id="enuN" type="number" step="any" value="0"></label>
+    <label>Up / zenith (m) <input id="enuU" type="number" step="any" value="1.778"></label>
+    <button id="enuBtn" type="button">Compute Compartment</button>
+    <button id="invagBtn" type="button" aria-pressed="false">Window Invagination</button>
+  </p>
+  <p class="readout" id="enuOut" aria-live="polite">Scientific-notation multiplier window and compartment identifier appear here.</p>
+</section>
+
+<section aria-labelledby="replica-h">
+  <h2 id="replica-h">Secondary Exchange-Server Replica · Daemon-as-Swarm</h2>
+  <p>Backend externalization compound: a bot-virtual replica with auto-restore /
+  auto-restarting, reciprocating daemon-as-swarm routing, auto-sync and auto-charge
+  status — all <span class="sim">SIMULATED</span> in this tab.</p>
+  <table aria-label="Swarm routing map">
+    <tr><th>Node</th><th>Role</th><th>Reciprocating route</th><th>Status</th></tr>
+    <tr><td>ZENITH-01</td><td>Clockwise origin</td><td>ZENITH-01 ⇄ SOLAR-02</td><td class="node-status">SIMULATED</td></tr>
+    <tr><td>SOLAR-02</td><td>Counterclockwise reciprocal</td><td>SOLAR-02 ⇄ ZENITH-01</td><td class="node-status">SIMULATED</td></tr>
+    <tr><td>JACHIN</td><td>Zenith pillar (≥ 0)</td><td>JACHIN ⇄ BOAZ</td><td class="node-status">SIMULATED</td></tr>
+    <tr><td>BOAZ</td><td>Anti-pole pillar (&lt; 0)</td><td>BOAZ ⇄ JACHIN</td><td class="node-status">SIMULATED</td></tr>
+    <tr><td>REPLICA-01</td><td>Exchange-server virtual replica</td><td>REPLICA-01 ⇄ CORE</td><td class="node-status">SIMULATED</td></tr>
+  </table>
+  <p>
+    <button id="restoreBtn" type="button">Auto-Restore Origin</button>
+    <button id="restartBtn" type="button">Auto-Restart Core</button>
+  </p>
+  <p class="readout" id="replicaOut" aria-live="polite">Auto-sync: SIMULATED · Auto-charge: SIMULATED · Restores: 0 · Restarts: 0</p>
+  <p><strong>Recognized Master: Erik Ivan Rivera — in-tab only, no other master.</strong>
+  No credential is collected; recognition is a symbolic in-tab label, not authentication.</p>
+</section>
+
+<section aria-labelledby="hop-h">
+  <h2 id="hop-h">Signal Hopping · Label Hygiene</h2>
+  <p>Simulated channel-hop randomizer on detection, and pseudonymous label rotation
+  inside Erik's own system. This is privacy label hygiene for his own compartments —
+  <strong>not</strong> evasion of law enforcement, identification duties, or legal process.
+  The primary identifier is shown only as a hash; “vapor banish” clears the in-tab label.</p>
+  <p>
+    <button id="hopBtn" type="button">Detection Event → Hop</button>
+    <button id="labelBtn" type="button">Rotate Label</button>
+    <button id="banishBtn" type="button">Vapor Banish Label</button>
+  </p>
+  <p class="readout" id="hopOut" aria-live="polite">Seed: 4179 (deterministic) · Channel: ZENITH-CW-01 · Label: —</p>
+</section>
+
+<section aria-labelledby="law-h">
+  <h2 id="law-h">Code-of-Law Behavior Policies</h2>
+  <p>Shadow-assigned receptive agents within this repository and Erik's hardware operate
+  under these policies:</p>
+  <ul>
+    <li>Consent-first; <code>external_actions_enabled=false</code> unless Erik explicitly approves otherwise.</li>
+    <li>No tracking or shadowing of people; no unauthorized access; no interception.</li>
+    <li>Human approval before any consequential or external action.</li>
+    <li>Simulated material is labelled SIMULATED, never presented as live.</li>
+    <li>Credentials never travel in chat, code, or pages.</li>
+  </ul>
+  <p><em>“Do as thou wilt shall be the whole of the law”</em> — Erik's sovereign motto,
+  held as his silent extension from the left shoulder of Hermes, bounded by the rights
+  and consent of others and by law.</p>
+</section>
+
+<section aria-labelledby="crawler-h">
+  <h2 id="crawler-h">Crawler Etiquette</h2>
+  <p>Internet bots and crawlers (Googlebot and peers) are welcome on the public pages
+  under standard etiquette: honor <a href="robots.txt">robots.txt</a>, use the
+  <a href="sitemap.xml">sitemap.xml</a>, respect rate limits, and never scrape people,
+  personal data, or non-public compartments. Note: on a project subpath, robots.txt is
+  advisory — the sitemap is the canonical page list.</p>
+</section>
+
+<section aria-labelledby="illum-h">
+  <h2 id="illum-h">Illuminism Registry</h2>
+  <p>Symbolic registry categories for origin / controller-host source illuminism.
+  Origin and controller-host source: <strong>Erik Ivan Rivera</strong>. Images, name,
+  and credentials are protected per the <a href="governance.html">governance disclaimer</a>.</p>
+  <table aria-label="Illuminism registry categories">
+    <tr><th>Category</th><th>Scope (symbolic)</th></tr>
+    <tr><td>Anomalies</td><td>Unexplained signals in Erik's own systems, logged for review</td></tr>
+    <tr><td>Threat</td><td>Threats to Erik's name, accounts, and compartments</td></tr>
+    <tr><td>Information / Data</td><td>Erik's own data inventory and provenance</td></tr>
+    <tr><td>Labs</td><td>Experimental modules and research benches</td></tr>
+    <tr><td>Organic Endpoint / Wetware</td><td>Consent-gated own-body telemetry only (e.g. ring), never others</td></tr>
+    <tr><td>Micro-Verbal Potentials</td><td>Spoken-command phrases Erik defines for his own systems</td></tr>
+    <tr><td>Approximate Location / Grid</td><td>Only coarse values Erik supplies himself; no location tracking of anyone</td></tr>
+  </table>
+</section>
+
+</main>
+<footer>
+  <p>D3M13N 𖤐 CAPSULECRAFT™ — Erik Ivan Rivera, DBA. SIMULATED symbolic model;
+  <code>external_actions_enabled=false</code>. Section 508: keyboard accessible,
+  aria-live status, reduced-motion respected, slow pulses only (photosensitivity safe).</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $=function(id){return document.getElementById(id);};
+  var STEPS=["GOLDEN CORE IGNITION","IR-MESH GREENHOUSE GLOW","LAKE-OF-FIRE BRIGHTENS",
+             "JACHIN/BOAZ PILLAR CIRCUITS","ZENITH-AXIS BEAM","BEACON PULSE"];
+  var VOLTS=[12.0,24.0,48.0,96.0,144.0,144.0], AMPS=[0.42,0.87,1.63,2.21,2.94,3.17];
+  var level=0, restarts=0, restores=0, timers=[];
+  var invaginated=false;
+
+  function setTrace(){
+    for(var i=0;i<6;i++){
+      var n=$("tn"+i).querySelector("circle");
+      n.classList.toggle("lit", i<level);
+      if(i<5) $("tp"+i).classList.toggle("lit", i<level-1+ (level>0?1:0) && i<level);
+    }
+  }
+  function status(extra){
+    $("circuitStatus").textContent="Circuitry: "+(level===0?"DE-ENERGIZED":
+      level<6?("ENERGIZING — "+STEPS[level-1]):"FULLY ENERGIZED — "+STEPS[5])+
+      " · Breaker: "+(level>0?"CLOSED":"OPEN")+" · Restarts: "+restarts+(extra?" · "+extra:"");
+    $("voltReadout").textContent="Bus: "+(level?VOLTS[level-1].toFixed(1):"0.0")+
+      " V · Draw: "+(level?AMPS[level-1].toFixed(2):"0.00")+
+      " A (SIMULATED symbolic readouts)";
+    $("triggerBtn").setAttribute("aria-pressed", level>0?"true":"false");
+    setTrace(); draw(performance.now()/1000);
+  }
+  function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+  function energize(){
+    clearTimers();
+    if(reduced){level=6;status("instant state (reduced motion)");return;}
+    level=0;status();
+    STEPS.forEach(function(_,i){
+      timers.push(setTimeout(function(){level=i+1;status();}, 650*(i+1)));
+    });
+  }
+  function deenergize(){clearTimers();level=0;status();}
+  $("triggerBtn").addEventListener("click",energize);
+  $("deenergizeBtn").addEventListener("click",deenergize);
+  function shortRestart(){
+    clearTimers(); level=0; restarts++;
+    status("SHORT DETECTED — breaker tripped, auto-restart #"+restarts);
+    replicaStatus();
+    timers.push(setTimeout(energize, reduced?0:900));
+  }
+  $("shortBtn").addEventListener("click",shortRestart);
+  $("restartBtn").addEventListener("click",shortRestart);
+  $("restoreBtn").addEventListener("click",function(){
+    restores++; replicaStatus(); status("origin alignment auto-restored");
+  });
+  function replicaStatus(){
+    $("replicaOut").textContent="Auto-sync: SIMULATED · Auto-charge: SIMULATED"+
+      " · Restores: "+restores+" · Restarts: "+restarts;
+  }
+
+  // ---- Canvas scene ----
+  var cv=$("scene"), ctx=cv.getContext("2d");
+  function draw(t){
+    var W=cv.width,H=cv.height,cx=W/2,cy=H/2+30;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
+    ctx.save(); ctx.translate(cx,cy);
+    if(invaginated) ctx.scale(0.62,0.62);
+    var pulse=reduced?0.5:(0.5+0.5*Math.sin(t*1.4)); // slow pulse only
+    // Firewall ring
+    ctx.strokeStyle=level>0?"rgba(255,170,0,.85)":"rgba(120,70,0,.5)";
+    ctx.setLineDash([10,8]); ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(0,0,400,205,0,0,7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#d8a860"; ctx.font="13px Georgia"; ctx.textAlign="center";
+    ctx.fillText("FIREWALL",0,-218);
+    // Lake-of-fire ring
+    var lake=level>=3?1:0.35;
+    for(var i=0;i<46;i++){
+      var a=i/46*Math.PI*2, r=315+14*Math.sin(t*2+i);
+      var x=Math.cos(a)*r, y=Math.sin(a)*r*0.52;
+      ctx.fillStyle="rgba(255,"+(60+Math.floor(90*pulse*lake))+",0,"+(0.35+0.6*lake*pulse)+")";
+      ctx.beginPath(); ctx.arc(x,y,9+5*pulse*lake,0,7); ctx.fill();
+    }
+    ctx.fillStyle="#ff9966"; ctx.fillText("LAKE-OF-FIRE · CROCODILE GUARDIANS",0,196);
+    // Symbolic crocodiles (stylized wedges with eyes)
+    for(var c=0;c<6;c++){
+      var ca=c/6*Math.PI*2+0.4, cxp=Math.cos(ca)*315, cyp=Math.sin(ca)*164;
+      ctx.save(); ctx.translate(cxp,cyp); ctx.rotate(ca+Math.PI/2);
+      ctx.fillStyle=level>=3?"#7a4a12":"#3a2a10";
+      ctx.beginPath(); ctx.moveTo(-26,0); ctx.lineTo(26,0); ctx.lineTo(0,-13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#ffcc33"; ctx.beginPath(); ctx.arc(-7,-4,2.4,0,7); ctx.arc(7,-4,2.4,0,7); ctx.fill();
+      ctx.restore();
+    }
+    // Island
+    ctx.fillStyle="#171006"; ctx.strokeStyle="#aa7700";
+    ctx.beginPath(); ctx.ellipse(0,10,215,105,0,0,7); ctx.fill(); ctx.stroke();
+    // Infrared-node-mesh greenhouse dome
+    var dome=level>=2?1:0.3;
+    ctx.strokeStyle="rgba(255,60,60,"+(0.25+0.65*dome)+")"; ctx.lineWidth=1.4;
+    for(var d=0;d<7;d++){
+      ctx.beginPath(); ctx.ellipse(0,10,60+d*24,(60+d*24)*0.62,0,Math.PI,2*Math.PI); ctx.stroke();
+    }
+    for(var s=-3;s<=3;s++){
+      ctx.beginPath(); ctx.moveTo(s*52,10);
+      ctx.quadraticCurveTo(s*30,-105,0,-112); ctx.stroke();
+    }
+    ctx.fillStyle="#ff8896"; ctx.fillText("IR-NODE-MESH GREENHOUSE",0,-128);
+    // Pillars Jachin / Boaz
+    [["BOAZ",-255,"#b388ff"],["JACHIN",255,"#55ccff"]].forEach(function(p){
+      var lit=level>=4;
+      ctx.fillStyle=lit?p[2]:"#241a30";
+      ctx.fillRect(p[1]-17,-150,34,270);
+      ctx.beginPath(); ctx.arc(p[1],-168,22,0,7);
+      ctx.fillStyle=lit?"#ffe9a8":"#332211"; ctx.fill();
+      ctx.fillStyle="#f5e3c8"; ctx.fillText(p[0],p[1],140);
+    });
+    // Golden core + proton/electron orbits
+    var core=level>=1?1:0.35;
+    var grad=ctx.createRadialGradient(0,0,2,0,0,58);
+    grad.addColorStop(0,"rgba(255,240,190,"+core+")");
+    grad.addColorStop(0.55,"rgba(255,170,0,"+(0.75*core)+")");
+    grad.addColorStop(1,"rgba(255,80,0,0)");
+    ctx.fillStyle=grad; ctx.beginPath(); ctx.arc(0,0,58,0,7); ctx.fill();
+    ctx.fillStyle="#fff2cc"; ctx.beginPath(); ctx.arc(0,0,13,0,7); ctx.fill();
+    ctx.fillStyle="#3a2403"; ctx.font="bold 11px Georgia"; ctx.fillText("Au",0,4);
+    ctx.font="13px Georgia";
+    for(var o=0;o<3;o++){
+      ctx.strokeStyle="rgba(255,204,51,.55)";
+      ctx.beginPath(); ctx.ellipse(0,0,86,34,o*Math.PI/3,0,7); ctx.stroke();
+      var ea=(reduced?o*2.1:t*0.9+o*2.1);
+      var ex=Math.cos(ea)*86, ey=Math.sin(ea)*34;
+      var rot=o*Math.PI/3, rx=ex*Math.cos(rot)-ey*Math.sin(rot),
+          ry=ex*Math.sin(rot)+ey*Math.cos(rot);
+      ctx.fillStyle="#ffe9a8"; ctx.beginPath(); ctx.arc(rx,ry,4.5,0,7); ctx.fill();
+    }
+    ctx.fillStyle="#ffcc33"; ctx.fillText("GOLDEN CORE · p+ / e−",0,72);
+    // Zenith beam + beacon
+    if(level>=5){
+      ctx.strokeStyle="rgba(140,240,255,"+(0.5+0.5*pulse)+")"; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(0,-112); ctx.lineTo(0,-238); ctx.stroke();
+      ctx.fillStyle="#bffcff"; ctx.fillText("ZENITH-AXIS",0,-246);
+    }
+    if(level>=6){
+      ctx.fillStyle="rgba(255,34,51,"+(0.35+0.65*pulse)+")";
+      ctx.beginPath(); ctx.arc(0,-238,10+6*pulse,0,7); ctx.fill();
+    }
+    ctx.restore();
+  }
+  if(reduced){draw(0);}
+  else{(function loop(){draw(performance.now()/1000);requestAnimationFrame(loop);})();}
+
+  // ---- ENU compartment ----
+  function sci(v){
+    if(v===0) return "0×10^0";
+    var e=Math.floor(Math.log10(Math.abs(v))), m=v/Math.pow(10,e);
+    return m.toFixed(3)+"×10^"+e;
+  }
+  function sha(text){
+    if(window.crypto&&crypto.subtle){
+      return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text))
+        .then(function(b){return Array.prototype.map.call(new Uint8Array(b),
+          function(x){return x.toString(16).padStart(2,"0");}).join("");});
+    }
+    var h=0; for(var i=0;i<text.length;i++){h=(h*31+text.charCodeAt(i))>>>0;}
+    return Promise.resolve(("0000000"+h.toString(16)).slice(-8).repeat(8));
+  }
+  $("enuBtn").addEventListener("click",function(){
+    var E=parseFloat($("enuE").value)||0,N=parseFloat($("enuN").value)||0,
+        U=parseFloat($("enuU").value)||0;
+    var canon="ENU|"+E+"|"+N+"|"+U+"|ZENITH-AXIS|CAPSULECRAFT";
+    sha(canon).then(function(h){
+      $("enuOut").textContent=
+        "E "+sci(E)+" m · N "+sci(N)+" m · U(zenith) "+sci(U)+" m"+
+        " · |r| "+sci(Math.sqrt(E*E+N*N+U*U))+" m"+
+        "\nCompartment ID: urn:capsulecraft:compartment:"+h.slice(0,16)+
+        "\nSHA-256: "+h+(invaginated?"\nWindow: INVAGINATED (inverted scale)":"");
+    });
+  });
+  $("invagBtn").addEventListener("click",function(){
+    invaginated=!invaginated;
+    this.setAttribute("aria-pressed",invaginated?"true":"false");
+    draw(performance.now()/1000);
+  });
+
+  // ---- Signal hopping + label hygiene (deterministic LCG) ----
+  var seed=4179, hopN=0, label=null;
+  var CHANNELS=["ZENITH-CW-01","SOLAR-CCW-02","JACHIN-UP-03","BOAZ-DOWN-04",
+                "MIRROR-TIER-05","LAKE-FIRE-06","CORE-AU-07","HERMES-LEFT-08"];
+  function nextRand(){seed=(seed*1103515245+12345)%2147483648;return seed;}
+  function hopOut(extra){
+    $("hopOut").textContent="Seed: 4179 (deterministic) · Hops: "+hopN+
+      " · Channel: "+CHANNELS[seed%CHANNELS.length]+
+      " · Label: "+(label||"— (banished/none)")+(extra?" · "+extra:"");
+  }
+  $("hopBtn").addEventListener("click",function(){
+    nextRand(); hopN++; hopOut("detection → hop (SIMULATED)");
+  });
+  $("labelBtn").addEventListener("click",function(){
+    nextRand();
+    label="SHADOW-"+(seed%9000+1000);
+    sha("primary-identifier").then(function(h){
+      hopOut("primary identifier hash: "+h.slice(0,16)+"… (hash only)");
+    });
+  });
+  $("banishBtn").addEventListener("click",function(){
+    label=null; hopOut("vapor banished — in-tab label cleared");
+  });
+
+  status(); replicaStatus(); hopOut();
+})();
+</script>
+</body>
+</html>

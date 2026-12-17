@@ -1,0 +1,8 @@
+# D3M13N CAPSULECRAFT signal-server-engine
+# Advisory on a project subpath: crawlers should honor the sitemap list,
+# respect rate limits, and never scrape people or personal data.
+User-agent: *
+Allow: /signal-server-engine/
+Crawl-delay: 10
+
+Sitemap: https://supranode00.github.io/signal-server-engine/sitemap.xml

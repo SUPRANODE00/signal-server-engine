@@ -267,6 +267,38 @@ ITAR (22 CFR 120–130) / EAR (15 CFR 730–774) compliance statement, and the
 Satan's Vinculum NDA-gated membership concept with an in-tab, session-only
 demo registry (nothing transmitted or stored server-side). Not legal advice.
 
+## Front Face & Light Circuitry
+
+**Front Face:** `docs/front-face.html` — Erik's front-face firewall model,
+labelled SIMULATED symbolic: island + golden core inside a reactive
+crocodile-guarded lake-of-fire, infrared-node-mesh greenhouse dome,
+proton/electron orbits, firewall ring, Jachin/Boaz pillar circuits, and a
+prominent **TRIGGER LIGHT CIRCUITRY** control energizing the system in
+sequence (golden core ignition → IR-mesh glow → lake-of-fire → pillar
+circuits → zenith-axis beam → beacon pulse) with an animated SVG
+circuit-trace diagram, symbolic voltage/current readouts (SIMULATED),
+breaker state, short-detection tied to the auto-restart counter, and
+de-energize/reset. The same trigger on `docs/tower.html` energizes the
+tower stripe → beacon → radar → mirror rings in sequence. Reduced-motion
+gets instant state; pulses are slow only (photosensitivity safe).
+
+Also on the page: zenith-axis ENU compartment panel (coarse synthetic
+defaults, scientific-notation multiplier window, SHA-256 compartment
+identifier, window-invagination toggle), secondary exchange-server
+bot-virtual replica with daemon-as-swarm routing and auto-restore/restart
+simulation, in-tab Master recognition (Erik Ivan Rivera, no other master,
+no credential collection), deterministic signal-hopping randomizer,
+pseudonymous label rotation / vapor-banish framed as privacy label hygiene
+in Erik's own system (not evasion of law enforcement or identification
+duties), code-of-law behavior policies for shadow-assigned agents
+(consent-first, `external_actions_enabled=false`, no tracking of people,
+human approval; "Do as thou wilt shall be the whole of the law" as Erik's
+sovereign motto bounded by others' rights/consent and law), crawler
+etiquette with `docs/robots.txt` + `docs/sitemap.xml` (project-subpath
+robots is advisory), and an illuminism registry (anomalies, threat, data,
+labs, organic endpoint/wetware consent-gated own-body only, micro-verbal
+potentials; no location tracking of anyone).
+
 ## Tests
 
 ```bash
@@ -284,6 +316,8 @@ docs/index.html                 GitHub Pages dashboard (standalone sim + uplink)
 docs/tower.html                 Black Tower Three.js 3D-4D mirror-tunnel page
 docs/gallery.html               Auto-transition artwork gallery
 docs/governance.html            Governance / trademark / endpoint registry
+docs/front-face.html            Front-face firewall + light circuitry trigger
+docs/robots.txt / sitemap.xml   Crawler etiquette (advisory on subpath)
 docs/404.html                   Branded custom 404 (GitHub Pages)
 docs/assets/gallery/            Gallery images (EXIF stripped, redacted)
 matlab/black_tower_model.m      MATLAB tower blueprint (saves PNG locally)
