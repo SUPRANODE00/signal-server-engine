@@ -1,0 +1,75 @@
+name: Cloud Daemon Watchdog & Chain Audit
+
+# Pings the deployed cloud daemon and audits its SHA-256 ledger chain.
+# Results go to the job summary + a build artifact only — this workflow
+# never commits back to the repository (no history churn, no Pages
+# redeploy every 15 minutes).
+#
+# Setup: repository Settings -> Secrets and variables -> Actions ->
+# New repository secret: DAEMON_HTTPS_URL = https://your-daemon.example.com
+# Until that secret exists the probe is skipped with a notice (exit 0).
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit-daemon:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe cloud daemon health and verify SHA-256 chain
+        env:
+          DAEMON_HTTPS_URL: ${{ secrets.DAEMON_HTTPS_URL }}
+        run: |
+          if [ -z "$DAEMON_HTTPS_URL" ]; then
+            echo "DAEMON_HTTPS_URL secret not set yet; skipping remote probe."
+            {
+              echo "## Daemon watchdog"
+              echo ""
+              echo "Skipped: \`DAEMON_HTTPS_URL\` secret is not set. The cloud daemon is not deployed yet, or the secret has not been added under Settings -> Secrets and variables -> Actions."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          BASE="${DAEMON_HTTPS_URL%/}"
+          curl -fsS "$BASE/api/health" | tee health.json
+          echo
+          curl -fsS "$BASE/api/verify-chain" | tee chain_audit.json
+          echo
+          python3 - <<'PY'
+          import json, os, sys
+          health = json.load(open("health.json"))
+          chain = json.load(open("chain_audit.json"))
+          summary = [
+              "## Daemon watchdog",
+              "",
+              f"- Health: `{health.get('status')}` "
+              f"(storage: `{health.get('storage_backend')}`, "
+              f"events: `{health.get('total_events')}`, "
+              f"tip: `{health.get('tip_hash')}`)",
+              f"- Chain valid: `{chain.get('valid')}` "
+              f"(verified records: `{chain.get('verified_records')}`)",
+          ]
+          if chain.get("valid") is not True:
+              summary.append(f"- BROKEN at event: `{chain.get('broken_at_event_id')}`")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(summary) + "\n")
+          if chain.get("valid") is not True:
+              print("SHA-256 chain audit FAILED", file=sys.stderr)
+              sys.exit(1)
+          print("SHA-256 chain audit passed")
+          PY
+
+      - name: Upload watchdog snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daemon-watchdog-snapshot
+          path: |
+            health.json
+            chain_audit.json
+          if-no-files-found: ignore
+          retention-days: 14
