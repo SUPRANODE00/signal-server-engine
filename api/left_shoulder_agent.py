@@ -29,7 +29,7 @@ ZENITH_AXIS_HEIGHT_M = 1.778
 WORLD_NODES = (
     "ZENITH-01", "SOLAR-02", "SUBZERO-COMPARTMENT",
     "CONTRA-SUBZERO", "INVERTED-CRUX", "ATLANTIS-WATERFIELD",
-    "CUBE-CORE",
+    "CUBE-CORE", "ZERO-ADAPTIVE-00",
 )
 RESERVATION_TIERS = (
     "tier-1-intrinsic", "tier-2-dielectric", "tier-3-iot",
@@ -85,8 +85,11 @@ class LeftShoulderAgent:
         # contra-subzero radius compartments.
         a = WORLD_NODES[self._next() % len(WORLD_NODES)]
         b = WORLD_NODES[self._next() % len(WORLD_NODES)]
-        self.route = ["ZENITH-01", a, "SUBZERO-COMPARTMENT",
-                      "CONTRA-SUBZERO", b, "SOLAR-02"]
+        # Polarity crossing adapts through the zero complex node:
+        # -SUBZERO -> 0:ZERO-ADAPTIVE-00 -> +CONTRA-SUBZERO.
+        self.route = ["ZENITH-01", a, "-SUBZERO-COMPARTMENT",
+                      "0:ZERO-ADAPTIVE-00", "+CONTRA-SUBZERO", b,
+                      "SOLAR-02"]
 
     def reserve(self, tier: str) -> dict:
         if tier not in RESERVATION_TIERS:

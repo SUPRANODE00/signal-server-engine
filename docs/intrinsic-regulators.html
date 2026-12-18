@@ -136,6 +136,20 @@ video{width:100%;background:#000;border:1px solid var(--line)}
 <p class="readout" id="shoulderReadout" aria-live="polite">Left shoulder DORMANT. Activate to mobilize the alternating map-router loop.</p>
 </div>
 
+<h2>−/+ POLARITY CIRCUITRY · ZERO ADAPTIVE COMPLEX · POTENTIAL BACKBONE</h2>
+<div class="panel">
+<p>Minus prefix for <strong>negative circuitry</strong> (−9…−1, subzero/back-plane), plus prefix for <strong>positive circuitry</strong> (+1…+9, front-plane), and the <strong>ZERO-ADAPTIVE-00</strong> complex as a node at neutral 0 in the potential backbone, adapting every polarity crossing between the subzero compartment and contra-subzero. Negative-Positive Regenerative Fold pairs signed deficits to recoverable resources around 0 — model accounting only, creates no physical energy.</p>
+<label for="fromLevel">From level (−9…+9)</label>
+<input id="fromLevel" type="number" min="-9" max="9" value="-9">
+<label for="toLevel">To level (−9…+9)</label>
+<input id="toLevel" type="number" min="-9" max="9" value="9">
+<div>
+<button id="zeroRouteBtn" type="button">0 ROUTE THROUGH ZERO</button>
+<button id="foldBtn" type="button">−/+ FOLD PAIR</button>
+</div>
+<p class="readout" id="zeroReadout" aria-live="polite">Backbone: −9:SUBZERO → −5:LEFT-SHOULDER-DIGITAL → −1:INVERTED-CRUX → 0:ZERO-ADAPTIVE-00 → +5:RIGHT-SHOULDER-PHYSICAL → +9:CONTRA-SUBZERO / +ZENITH-01. SIMULATED.</p>
+</div>
+
 <h2>AIRLINK STREAM LINK — LIVE-PHONE-CALL-EMULATOR</h2>
 <div class="panel">
 <p>Registry-agent REG-AGENT-01 is assigned to every receptive sensor above and mirrored to the AIRLINK node identities: ZENITH-01 (TEL-001, zenith figure) and SOLAR-02 (TEL-002, solar figure). Capsule-contained organism-bot and CPU intell nodes register under CUBE-CORE.</p>
@@ -410,6 +424,17 @@ $("shoulderStopBtn").addEventListener("click",()=>{
  $("shoulderActivateBtn").setAttribute("aria-pressed","false");
  shoulderLog("Sovereign STOP: loop revoked, left shoulder dormant.");});
 shoulderDraw();
+// --- Minus/plus polarity + zero adaptive complex backbone ---
+function signedPrefix(n){return n<0?"−"+Math.abs(n):n>0?"+"+n:"0";}
+function clampLevel(id){const v=Math.max(-9,Math.min(9,parseInt($(id).value||"0",10)||0));$(id).value=v;return v;}
+$("zeroRouteBtn").addEventListener("click",()=>{
+ const a=clampLevel("fromLevel"),b=clampLevel("toLevel");
+ const cross=(a<0)!==(b<0)||a===0||b===0;
+ $("zeroReadout").textContent="Route: "+signedPrefix(a)+":SOURCE"+(cross?" → 0:ZERO-ADAPTIVE-00":"")+" → "+signedPrefix(b)+":TARGET · polarity crossing adapted at zero · SIMULATED · external_actions_enabled=false";});
+$("foldBtn").addEventListener("click",()=>{
+ const a=clampLevel("fromLevel"),b=clampLevel("toLevel");
+ const net=a+b;
+ $("zeroReadout").textContent="Fold pair "+signedPrefix(a)+" deficit with "+signedPrefix(b)+" resource through 0:ZERO-ADAPTIVE-00 → net "+signedPrefix(Math.max(-9,Math.min(9,net)))+(net===0?" BALANCED":"")+" · model accounting only, no physical energy created · SIMULATED";});
 </script>
 </body>
 </html>

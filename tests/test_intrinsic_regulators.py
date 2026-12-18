@@ -122,6 +122,27 @@ class IntrinsicRegulatorTests(unittest.TestCase):
                       "never executes untrusted input"):
             self.assertIn(token, html, token)
 
+    def test_zero_adaptive_backbone(self):
+        from api.potential_backbone import (ZeroAdaptiveComplex,
+                                            fold_pair, prefix,
+                                            signed_address)
+        self.assertEqual(prefix(-9), "-9")
+        self.assertEqual(prefix(9), "+9")
+        self.assertEqual(prefix(0), "0")
+        self.assertEqual(signed_address("SUBZERO", -9), "-9:SUBZERO")
+        zero = ZeroAdaptiveComplex()
+        route = zero.route(-9, 9)
+        self.assertIn("0:ZERO-ADAPTIVE-00", route["detail"])
+        self.assertEqual(zero.crossings, 1)
+        self.assertTrue(fold_pair(-7, 7)["balanced"])
+        self.assertFalse(zero.backbone()["external_actions_enabled"])
+        zero.stop()
+        self.assertIn("STOPPED", zero.route(-1, 1)["detail"])
+        html = read(DOCS, "intrinsic-regulators.html")
+        for token in ("ZERO-ADAPTIVE-00", "ROUTE THROUGH ZERO",
+                      "negative circuitry", "positive circuitry"):
+            self.assertIn(token, html, token)
+
     def test_nav_and_sitemap(self):
         self.assertIn('href="intrinsic-regulators.html"',
                       read(DOCS, "index.html"))

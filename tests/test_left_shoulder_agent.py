@@ -22,7 +22,9 @@ class LeftShoulderTests(unittest.TestCase):
         entry = agent.tick(primary_fault=True)
         self.assertEqual(entry["event"], "copilot-takeover")
         self.assertEqual(entry["shoulder"], "LEFT")
-        self.assertIn("SUBZERO-COMPARTMENT", entry["route"])
+        self.assertIn("-SUBZERO-COMPARTMENT", entry["route"])
+        self.assertIn("0:ZERO-ADAPTIVE-00", entry["route"])
+        self.assertIn("+CONTRA-SUBZERO", entry["route"])
         self.assertIn("CONTRA-SUBZERO", entry["route"])
         self.assertFalse(entry["external_actions_enabled"])
 
