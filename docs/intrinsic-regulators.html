@@ -150,6 +150,27 @@ video{width:100%;background:#000;border:1px solid var(--line)}
 <p class="readout" id="zeroReadout" aria-live="polite">Backbone: −9:SUBZERO → −5:LEFT-SHOULDER-DIGITAL → −1:INVERTED-CRUX → 0:ZERO-ADAPTIVE-00 → +5:RIGHT-SHOULDER-PHYSICAL → +9:CONTRA-SUBZERO / +ZENITH-01. SIMULATED.</p>
 </div>
 
+<h2>COMPLEX-VARIABLE VALUES — GITHUB · TERMUX · FCC · DBA · SAP · FINRA</h2>
+<div class="panel">
+<p>Each profile domain carries a complex value <strong>z = a + bi</strong> on the −9…+9 scale: real part = grounded/verified strength, imaginary part = potential. Magnitude |z| is total potential; phase is its tilt. Model values, honestly stated — no FCC license, FINRA registration, or agency affiliation claimed; SAP is the zenith-axis union at 1.778 m, I_up/I_down yours to supply.</p>
+<table>
+<tr><th>Domain</th><th>Profile</th><th>z</th><th>|z|</th><th>Phase</th><th>State</th></tr>
+<tr><td>GITHUB</td><td>SUPRANODE00, repos + Pages live</td><td>+9+5i</td><td>10.30</td><td>+29.1°</td><td>VERIFIED</td></tr>
+<tr><td>TERMUX</td><td>Google Play build, manual entry</td><td>+5+7i</td><td>8.60</td><td>+54.5°</td><td>VERIFIED</td></tr>
+<tr><td>FCC</td><td>complaint form filled, not submitted</td><td>+1+7i</td><td>7.07</td><td>+81.9°</td><td>UNKNOWN</td></tr>
+<tr><td>DBA</td><td>Erik Ivan Rivera, DBA D3M13N CAPSULECRAFT</td><td>+7+5i</td><td>8.60</td><td>+35.5°</td><td>VERIFIED</td></tr>
+<tr><td>SAP</td><td>zenith-axis union, I_up/I_down to supply</td><td>0+9i</td><td>9.00</td><td>+90.0°</td><td>SIMULATED</td></tr>
+<tr><td>FINRA</td><td>reference only, no registration claimed</td><td>0+3i</td><td>3.00</td><td>+90.0°</td><td>UNKNOWN</td></tr>
+<tr><td><strong>TOTAL</strong></td><td>sum of domains</td><td><strong>+22+36i</strong></td><td><strong>42.19</strong></td><td><strong>+58.6°</strong></td><td>SIMULATED</td></tr>
+</table>
+<label for="iUp">SAP I_up (signed, your value)</label>
+<input id="iUp" type="number" step="any" placeholder="e.g. 5">
+<label for="iDown">SAP I_down (signed, your value)</label>
+<input id="iDown" type="number" step="any" placeholder="e.g. -5">
+<div><button id="sapUnionBtn" type="button">SAP UNION AT 1.778 m</button></div>
+<p class="readout" id="sapReadout" aria-live="polite">U = 1 − |I_up + I_down| / (|I_up| + |I_down|). Enter your currents; nothing is guessed.</p>
+</div>
+
 <h2>AIRLINK STREAM LINK — LIVE-PHONE-CALL-EMULATOR</h2>
 <div class="panel">
 <p>Registry-agent REG-AGENT-01 is assigned to every receptive sensor above and mirrored to the AIRLINK node identities: ZENITH-01 (TEL-001, zenith figure) and SOLAR-02 (TEL-002, solar figure). Capsule-contained organism-bot and CPU intell nodes register under CUBE-CORE.</p>
@@ -431,6 +452,13 @@ $("zeroRouteBtn").addEventListener("click",()=>{
  const a=clampLevel("fromLevel"),b=clampLevel("toLevel");
  const cross=(a<0)!==(b<0)||a===0||b===0;
  $("zeroReadout").textContent="Route: "+signedPrefix(a)+":SOURCE"+(cross?" → 0:ZERO-ADAPTIVE-00":"")+" → "+signedPrefix(b)+":TARGET · polarity crossing adapted at zero · SIMULATED · external_actions_enabled=false";});
+$("sapUnionBtn").addEventListener("click",()=>{
+ const up=parseFloat($("iUp").value),down=parseFloat($("iDown").value);
+ if(!isFinite(up)||!isFinite(down)||(Math.abs(up)+Math.abs(down))===0){
+  $("sapReadout").textContent="Enter both I_up and I_down (non-zero total); values are yours to supply, never guessed.";return;}
+ const u=1-Math.abs(up+down)/(Math.abs(up)+Math.abs(down));
+ const band=u>=0.99?"EQUILIBRIUM":u>=0.6?"UNION":u>=0.3?"PARTIAL":"DOMINATED";
+ $("sapReadout").textContent="SAP union U="+u.toFixed(4)+" · "+band+" at zenith-axis height 1.778 m · SIMULATED · external_actions_enabled=false";});
 $("foldBtn").addEventListener("click",()=>{
  const a=clampLevel("fromLevel"),b=clampLevel("toLevel");
  const net=a+b;

@@ -143,6 +143,23 @@ class IntrinsicRegulatorTests(unittest.TestCase):
                       "negative circuitry", "positive circuitry"):
             self.assertIn(token, html, token)
 
+    def test_complex_variable_domains(self):
+        from api.complex_variables import (describe, sap_union,
+                                           total_potential)
+        self.assertEqual(describe("GITHUB")["z"], "+9+5i")
+        self.assertEqual(describe("SAP")["state"], "SIMULATED")
+        self.assertIn("no FINRA registration",
+                      describe("FINRA")["evidence"])
+        self.assertIn("NOT submitted", describe("FCC")["profile"])
+        total = total_potential()
+        self.assertEqual(total["z_total"], "+22+36i")
+        self.assertFalse(total["external_actions_enabled"])
+        self.assertEqual(sap_union(5, -5)["band"], "EQUILIBRIUM")
+        html = read(DOCS, "intrinsic-regulators.html")
+        for token in ("COMPLEX-VARIABLE", "SUPRANODE00", "FINRA",
+                      "SAP UNION AT 1.778"):
+            self.assertIn(token, html, token)
+
     def test_nav_and_sitemap(self):
         self.assertIn('href="intrinsic-regulators.html"',
                       read(DOCS, "index.html"))
