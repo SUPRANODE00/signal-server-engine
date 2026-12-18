@@ -25,7 +25,6 @@ class LeftShoulderTests(unittest.TestCase):
         self.assertIn("-SUBZERO-COMPARTMENT", entry["route"])
         self.assertIn("0:ZERO-ADAPTIVE-00", entry["route"])
         self.assertIn("+CONTRA-SUBZERO", entry["route"])
-        self.assertIn("CONTRA-SUBZERO", entry["route"])
         self.assertFalse(entry["external_actions_enabled"])
 
     def test_sovereign_stop_revokes(self):
