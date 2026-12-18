@@ -118,6 +118,46 @@ class ZeroAdaptiveComplex:
         return entry
 
 
+FALSE_AS_TRUE_POTENTIALS = {
+    "external_actions_enabled": (
+        "code paths gated off would attempt real sends/calls/deploys "
+        "without approval; in this build no such path is wired, so "
+        "the flag alone creates claims, not capability"),
+    "rf_emission": (
+        "simulated frames would be claimed as transmitted RF; no "
+        "transmitter exists here, so it becomes a false capability "
+        "claim with regulatory exposure if asserted publicly"),
+    "device_identity_verified": (
+        "BLE advertisement labels would be treated as proven identity/"
+        "ownership, risking false attribution of other people's devices"),
+    "connection_verified": (
+        "simulated events would enter the ledger as carrier-verified, "
+        "poisoning the hash chain's evidentiary value"),
+    "consent_granted": (
+        "telemetry/mic/camera would run without consent, breaking the "
+        "consent-first boundary and privacy law exposure"),
+}
+
+
+def simulate_false_as_true(flag: str) -> dict:
+    """Safely model executing a false flag as true (never applies it).
+
+    Crossing from -false to +true without passing verification at
+    0:ZERO-ADAPTIVE-00 is a polarity short: the branch executes, but
+    reality does not change, so every downstream record inherits a
+    false premise.
+    """
+    return {
+        "flag": flag, "executed_as": True, "actually_true": False,
+        "crossed_zero_verification": False,
+        "potential": FALSE_AS_TRUE_POTENTIALS.get(
+            flag, "gated branch executes on a false premise; "
+                  "downstream records inherit the error"),
+        "applied": False, "simulated": True,
+        "external_actions_enabled": False,
+    }
+
+
 if __name__ == "__main__":
     zero = ZeroAdaptiveComplex()
     print(zero.route(-9, 9)["detail"])
