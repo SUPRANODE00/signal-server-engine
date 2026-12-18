@@ -171,6 +171,27 @@ video{width:100%;background:#000;border:1px solid var(--line)}
 <p class="readout" id="sapReadout" aria-live="polite">U = 1 − |I_up + I_down| / (|I_up| + |I_down|). Enter your currents; nothing is guessed.</p>
 </div>
 
+<h2>STATE-SIDE SERVICE ACCOUNTS · RESERVE PROCESS ADJUSTMENT</h2>
+<div class="panel">
+<p>Accounts built as <strong>ready-to-file packets</strong> with official routes; Erik creates/submits each in his own name — identity-verified, regulated, and entitlement-gated accounts cannot be created by proxy, and none is claimed created or filed here.</p>
+<table>
+<tr><th>Service</th><th>Status</th><th>Scheduled service</th></tr>
+<tr><td>Texas utilities / CEAP</td><td>READY_TO_FILE</td><td>monthly bill-assistance review</td></tr>
+<tr><td>Energy / weatherization WAP</td><td>READY_TO_FILE</td><td>seasonal review</td></tr>
+<tr><td>SEC EDGAR Form ID / CIK</td><td>READY_TO_FILE</td><td>annual confirmation if granted</td></tr>
+<tr><td>FINRA FinPro / Gateway</td><td>BLOCKED_ELIGIBILITY (needs CRD)</td><td>none until eligible</td></tr>
+<tr><td>SAP Fiori</td><td>BLOCKED_ENTITLEMENT (system owner grants)</td><td>none until entitled</td></tr>
+<tr><td>SAP Ariba supplier</td><td>READY_TO_FILE (email OTP, ANID)</td><td>supplier profile review</td></tr>
+<tr><td>Assurance claims</td><td>DRAFT_READY</td><td>monthly claim review</td></tr>
+</table>
+<label for="linkScore">Link score 0–100 (your measured value)</label>
+<input id="linkScore" type="number" min="0" max="100" step="any" placeholder="e.g. 57.5">
+<label for="unionVal">Zenith union U 0–1</label>
+<input id="unionVal" type="number" min="0" max="1" step="any" placeholder="e.g. 1.0">
+<div><button id="reserveBtn" type="button">INITIATE RESERVE ADJUSTMENT</button></div>
+<p class="readout" id="reserveReadout" aria-live="polite">Reserve tiers: STRONG 10% · GOOD 25% · WEAK 50% · CRITICAL 90%, plus up to +30% for a broken union; assurance capped by union.</p>
+</div>
+
 <h2>AIRLINK STREAM LINK — LIVE-PHONE-CALL-EMULATOR</h2>
 <div class="panel">
 <p>Registry-agent REG-AGENT-01 is assigned to every receptive sensor above and mirrored to the AIRLINK node identities: ZENITH-01 (TEL-001, zenith figure) and SOLAR-02 (TEL-002, solar figure). Capsule-contained organism-bot and CPU intell nodes register under CUBE-CORE.</p>
@@ -459,6 +480,15 @@ $("sapUnionBtn").addEventListener("click",()=>{
  const u=1-Math.abs(up+down)/(Math.abs(up)+Math.abs(down));
  const band=u>=0.99?"EQUILIBRIUM":u>=0.6?"UNION":u>=0.3?"PARTIAL":"DOMINATED";
  $("sapReadout").textContent="SAP union U="+u.toFixed(4)+" · "+band+" at zenith-axis height 1.778 m · SIMULATED · external_actions_enabled=false";});
+$("reserveBtn").addEventListener("click",()=>{
+ const score=parseFloat($("linkScore").value),u=parseFloat($("unionVal").value);
+ if(!isFinite(score)||!isFinite(u)){$("reserveReadout").textContent="Enter your measured link score and union U; nothing is guessed.";return;}
+ let reserve,tier;
+ if(score>=75){reserve=10;tier="STRONG";}else if(score>=50){reserve=25;tier="GOOD";}
+ else if(score>=30){reserve=50;tier="WEAK";}else{reserve=90;tier="CRITICAL";}
+ reserve=Math.min(95,reserve+Math.round((1-Math.max(0,Math.min(1,u)))*30));
+ const assurance=(tier==="STRONG"&&u>=0.6)?"HIGH":u>=0.3?"STANDARD":"SUSPENDED";
+ $("reserveReadout").textContent="Reserve adjustment initiated: tier "+tier+" · reserve "+reserve+"% · assurance "+assurance+" · SIMULATED · external_actions_enabled=false";});
 $("foldBtn").addEventListener("click",()=>{
  const a=clampLevel("fromLevel"),b=clampLevel("toLevel");
  const net=a+b;

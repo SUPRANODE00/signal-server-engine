@@ -160,6 +160,27 @@ class IntrinsicRegulatorTests(unittest.TestCase):
                       "SAP UNION AT 1.778"):
             self.assertIn(token, html, token)
 
+    def test_service_accounts_and_reserve(self):
+        from api.service_accounts import registry, reserve_adjustment
+        reg = registry()
+        self.assertFalse(reg["filed"])
+        self.assertEqual(reg["accounts"]["SAP_ARIBA"]["status"],
+                         "READY_TO_FILE")
+        self.assertEqual(reg["accounts"]["FINRA"]["status"],
+                         "BLOCKED_ELIGIBILITY")
+        self.assertEqual(reg["accounts"]["SAP_FIORI"]["status"],
+                         "BLOCKED_ENTITLEMENT")
+        good = reserve_adjustment(57.5, 1.0)
+        self.assertEqual((good["tier"], good["reserve_percent"]),
+                         ("GOOD", 25))
+        broken = reserve_adjustment(85.1, 0.2)
+        self.assertEqual(broken["assurance"], "SUSPENDED")
+        self.assertGreater(broken["reserve_percent"], 10)
+        html = read(DOCS, "intrinsic-regulators.html")
+        for token in ("STATE-SIDE SERVICE ACCOUNTS", "READY_TO_FILE",
+                      "INITIATE RESERVE ADJUSTMENT"):
+            self.assertIn(token, html, token)
+
     def test_nav_and_sitemap(self):
         self.assertIn('href="intrinsic-regulators.html"',
                       read(DOCS, "index.html"))
