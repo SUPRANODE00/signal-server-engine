@@ -123,6 +123,19 @@ video{width:100%;background:#000;border:1px solid var(--line)}
 <p class="readout" id="ossReadout" aria-live="polite">OSS console ready. Symbolic/simulation model, external_actions_enabled=false.</p>
 </div>
 
+<h2>LEFT SHOULDER — ACTIVE LOOP-AUTOMATED MAP-ROUTER AGENT</h2>
+<div class="panel">
+<p>The dormant <strong>left shoulder</strong> (digital, Jinn at the crux of Hermes) converted into an <strong>active loop-automated model</strong>: copilot-take-over alternating mobilizing map-router agent sustaining a decentralized artificial concurrent world on the zenith axis, virtual representation of the intrinsic virtual environment, sovereign reservation and improvised rerouting across the radius <strong>subzero compartment</strong> and its <strong>contra-subzero</strong> mirror. Right shoulder remains physical; the shoulders alternate each tick. Sovereign: Erik Ivan Rivera — STOP revokes the loop immediately.</p>
+<p class="small">Copilot take-over means taking over routing inside this in-tab model only when the primary route faults — never Erik's devices, accounts, or any external system. No RF/OTA emission.</p>
+<canvas id="shoulderCanvas" width="960" height="360" role="img" aria-label="Left and right shoulder alternating map-router concurrent world"></canvas>
+<div>
+<button id="shoulderActivateBtn" type="button" aria-pressed="false">◐ ACTIVATE LEFT SHOULDER LOOP</button>
+<button id="shoulderFaultBtn" type="button">⚠ INJECT PRIMARY FAULT (COPILOT TAKE-OVER)</button>
+<button id="shoulderStopBtn" type="button">■ STOP</button>
+</div>
+<p class="readout" id="shoulderReadout" aria-live="polite">Left shoulder DORMANT. Activate to mobilize the alternating map-router loop.</p>
+</div>
+
 <h2>AIRLINK STREAM LINK — LIVE-PHONE-CALL-EMULATOR</h2>
 <div class="panel">
 <p>Registry-agent REG-AGENT-01 is assigned to every receptive sensor above and mirrored to the AIRLINK node identities: ZENITH-01 (TEL-001, zenith figure) and SOLAR-02 (TEL-002, solar figure). Capsule-contained organism-bot and CPU intell nodes register under CUBE-CORE.</p>
@@ -352,6 +365,51 @@ function ossRun(raw){
 }
 document.querySelectorAll(".ossCmd").forEach(b=>b.addEventListener("click",()=>{$("ossInput").value=b.dataset.cmd;ossRun(b.dataset.cmd);}));
 $("ossRunBtn").addEventListener("click",()=>ossRun($("ossInput").value));
+
+const WORLD=["ZENITH-01","SOLAR-02","SUBZERO-COMPARTMENT","CONTRA-SUBZERO","INVERTED-CRUX","ATLANTIS-WATERFIELD","CUBE-CORE"];
+let shoulder={state:"DORMANT",side:"LEFT",tick:0,takeovers:0,lcg:4179,route:["ZENITH-01","CUBE-CORE","SOLAR-02"],timer:null};
+function shoulderNext(){shoulder.lcg=(1103515245*shoulder.lcg+12345)%2147483648;return shoulder.lcg;}
+function shoulderReroute(){const a=WORLD[shoulderNext()%WORLD.length],b=WORLD[shoulderNext()%WORLD.length];
+ shoulder.route=["ZENITH-01",a,"SUBZERO-COMPARTMENT","CONTRA-SUBZERO",b,"SOLAR-02"];}
+function shoulderDraw(){
+ const c=$("shoulderCanvas"),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
+ g.strokeStyle="#ffcc33";g.lineWidth=3;g.beginPath();g.moveTo(480,330);g.lineTo(480,30);g.stroke();g.lineWidth=1;
+ g.fillStyle="#ffcc33";g.fillText("ZENITH-AXIS +Z 1.778 m",492,40);
+ const pos={};WORLD.forEach((n,i)=>{const a=i/WORLD.length*Math.PI*2;
+  pos[n]=[480+Math.cos(a)*330,185+Math.sin(a)*125];});
+ g.strokeStyle="#ff2233";g.beginPath();
+ shoulder.route.forEach((n,i)=>{const p=pos[n];if(i===0)g.moveTo(p[0],p[1]);else g.lineTo(p[0],p[1]);});g.stroke();
+ WORLD.forEach(n=>{const p=pos[n];g.fillStyle=shoulder.route.includes(n)?"#7dff9a":"#9a917e";
+  g.beginPath();g.arc(p[0],p[1],7,0,7);g.fill();g.fillStyle="#e8e2d4";g.fillText(n,p[0]+10,p[1]);});
+ g.fillStyle=shoulder.side==="LEFT"?"#ffcc33":"#9a917e";
+ g.fillText("◐ LEFT SHOULDER (digital) "+(shoulder.side==="LEFT"?"ACTIVE":""),30,40);
+ g.fillStyle=shoulder.side==="RIGHT"?"#ffcc33":"#9a917e";
+ g.fillText("RIGHT SHOULDER (physical) "+(shoulder.side==="RIGHT"?"ACTIVE":"")+" ◑",690,40);
+}
+function shoulderLog(msg){$("shoulderReadout").textContent=msg+"\nstate "+shoulder.state+" · shoulder "+shoulder.side+
+ " · tick "+shoulder.tick+" · take-overs "+shoulder.takeovers+"\nroute "+shoulder.route.join(" → ")+
+ "\nsovereign Erik Ivan Rivera · REG-AGENT-01 · SIMULATED · external_actions_enabled=false";shoulderDraw();}
+function shoulderTick(fault){
+ if(shoulder.state!=="ACTIVE")return;shoulder.tick++;
+ if(fault){shoulder.takeovers++;shoulder.side="LEFT";shoulderReroute();
+  shoulderLog("COPILOT TAKE-OVER: left shoulder took routing (primary fault), improvised reroute via subzero → contra-subzero.");return;}
+ shoulder.side=shoulder.side==="LEFT"?"RIGHT":"LEFT";
+ if(shoulder.tick%4===0)shoulderReroute();
+ shoulderLog(shoulder.side+" shoulder mobilized; decentralized concurrent world sustained on zenith axis.");
+}
+$("shoulderActivateBtn").addEventListener("click",()=>{
+ if(shoulder.state==="ACTIVE")return;
+ shoulder.state="ACTIVE";$("shoulderActivateBtn").setAttribute("aria-pressed","true");
+ shoulderLog("Left shoulder ACTIVE: loop-automated map-router mobilized, alternating LEFT digital / RIGHT physical.");
+ shoulder.timer=setInterval(()=>shoulderTick(false),reduced?2000:900);});
+$("shoulderFaultBtn").addEventListener("click",()=>{
+ if(shoulder.state!=="ACTIVE"){shoulderLog("Activate the left shoulder loop first.");return;}
+ shoulderTick(true);});
+$("shoulderStopBtn").addEventListener("click",()=>{
+ if(shoulder.timer)clearInterval(shoulder.timer);shoulder.timer=null;shoulder.state="STOPPED";
+ $("shoulderActivateBtn").setAttribute("aria-pressed","false");
+ shoulderLog("Sovereign STOP: loop revoked, left shoulder dormant.");});
+shoulderDraw();
 </script>
 </body>
 </html>
