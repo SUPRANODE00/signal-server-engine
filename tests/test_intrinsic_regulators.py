@@ -181,6 +181,24 @@ class IntrinsicRegulatorTests(unittest.TestCase):
                       "INITIATE RESERVE ADJUSTMENT"):
             self.assertIn(token, html, token)
 
+    def test_dns_recognition_alignment(self):
+        from api.dns_recognition import parse_dig, recognition
+        r = recognition()
+        self.assertTrue(r["recognition_enabled"])
+        self.assertFalse(r["ftp_recognized"])
+        self.assertFalse(r["dns_changed"])
+        self.assertEqual(len(r["records"]), 7)
+        states = {a["record"]: a["state"]
+                  for a in r["alignment_attachments"]}
+        self.assertEqual(states["ftp.xeper.info"], "NOT_RESOLVED")
+        parsed = parse_dig(
+            "xeper.info. 3600 IN A 208.94.116.32\n"
+            "xeper.info. 3600 IN MX 0 mx-fwd-1.nearlyfreespeech.net.")
+        self.assertEqual([p["type"] for p in parsed], ["A", "MX"])
+        html = read(DOCS, "intrinsic-regulators.html")
+        for token in ("DNS RECOGNITION", "XEPER.INFO", "NOT_RESOLVED"):
+            self.assertIn(token, html, token)
+
     def test_nav_and_sitemap(self):
         self.assertIn('href="intrinsic-regulators.html"',
                       read(DOCS, "index.html"))
