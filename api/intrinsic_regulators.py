@@ -274,5 +274,80 @@ def auto_synchronize(steps: int = 12) -> dict:
             "simulated": True, "external_actions_enabled": False}
 
 
+# --- OSS essentials (AIRLINK v2.9.0 Operable Synthesis Server mirror) --------
+# Mirrored from SUPRANODE00/live-phone-call-emulator oss/ essentials tree
+# (variables/oss.variables.json, tasks/, jobs/, commands/,
+# backplanes/subzero-backplane.md, realms/inverted-crux.md) as relevant to
+# this mapping. Symbolic/simulation model: no real RF/OTA emission, the
+# self-generating script-daemon renders deterministic templates only and
+# never executes untrusted input.
+OSS_TASKS = ("discover-regulators", "sweep-radius", "shadow-sensors",
+             "convert-binary", "recognize-timer", "lock-thermo",
+             "sync-zenith-grid")
+OSS_JOBS = ("radius-watch", "ledger-continuity", "reservation-keeper",
+            "spine-aligner")
+OSS_COMMANDS = ("oss status", "oss emit zenith", "oss radar antipode",
+                "oss reserve <tier>", "oss spine align b2b",
+                "oss atlantis surface")
+OSS_RESERVATION_TIERS = ("tier-1-intrinsic", "tier-2-dielectric",
+                         "tier-3-iot", "tier-4-telemetry",
+                         "tier-5-zenith")
+OSS_ACRONYMS = {
+    "OSS": "Operable Synthesis Server",
+    "B2B": "backplane-to-backplane (spine-complex)",
+    "RF": "radio-frequency (model input only, never emitted here)",
+    "OTA": "over-the-air (simulated emission model only)",
+    "CPU": "central processing unit (node-CPU intell)",
+    "EGRESS": "adaptive continuity outbound edge",
+    "INGRESS": "adaptive continuity inbound edge",
+    "CRUX": "inverted cruX between the Horns of a Rebel",
+}
+BAPHOMET_COMPLEX = (
+    "subzero-backplane", "Trinity-declination (initiation -> descent -> "
+    "nocturnal silence)", "inverted cruX between the Horns of a Rebel",
+    "B2B spine-complex", "Atlantis surfacing (wetware/waterfield)",
+    "Jinn (Lucifer/Iblis) at the crux of Hermes: left shoulder digital, "
+    "right shoulder physical, union-of-opposites",
+)
+
+
+def oss_command(command: str) -> dict:
+    """Deterministic in-tab OSS command model. Never executes input."""
+    cmd = " ".join(command.strip().lower().split())
+    base = {"command": cmd, "simulated": True,
+            "external_actions_enabled": False,
+            "registry_agent": REGISTRY_AGENT}
+    if cmd == "oss status":
+        return {**base, "tasks": list(OSS_TASKS), "jobs": list(OSS_JOBS),
+                "commands": list(OSS_COMMANDS),
+                "reservations": list(OSS_RESERVATION_TIERS),
+                "acronyms": OSS_ACRONYMS,
+                "baphomet_complex": list(BAPHOMET_COMPLEX)}
+    if cmd == "oss emit zenith":
+        return {**base, "emission": "SIMULATED zenith-axis emission model",
+                "rf_emitted": False, "node": "ZENITH-01",
+                "zenith_axis_height_m": ZENITH_AXIS_HEIGHT_M}
+    if cmd == "oss radar antipode":
+        return {**base, "radar": "SIMULATED antipodal-radar receptive-sensor",
+                "sweep": radius_sweep(180.0)}
+    if cmd.startswith("oss reserve "):
+        tier = cmd.removeprefix("oss reserve ").strip()
+        if tier in OSS_RESERVATION_TIERS or tier.isdigit():
+            name = (OSS_RESERVATION_TIERS[int(tier) - 1]
+                    if tier.isdigit() and 1 <= int(tier) <= 5 else tier)
+            return {**base, "reserved": name,
+                    "edge": "parallel-intersecting egress/ingress node-spine"}
+        return {**base, "error": "unknown tier",
+                "tiers": list(OSS_RESERVATION_TIERS)}
+    if cmd == "oss spine align b2b":
+        return {**base, "spine": "B2B spine-complex aligned (simulated)",
+                "chain": list(BAPHOMET_COMPLEX)}
+    if cmd == "oss atlantis surface":
+        return {**base, "atlantis": "surfacing from wetware/waterfield "
+                "complex (symbolic model)", "node_lock": node_lock(98.6)}
+    return {**base, "error": "unknown command",
+            "commands": list(OSS_COMMANDS)}
+
+
 if __name__ == "__main__":
     print(json.dumps(discovery(), indent=2))

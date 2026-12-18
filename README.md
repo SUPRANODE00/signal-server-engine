@@ -321,6 +321,12 @@ is a frequency + thermo visualization, not a created organism. No RF
 transmission is performed; `external_actions_enabled=false`.
 Python mirror: `api/intrinsic_regulators.py` (registry, conversions,
 WAV rendering, radius sweep/shadowing, CLI discovery JSON).
+Integrated OSS essentials from AIRLINK v2.9.0 (Operable Synthesis
+Server): 7 tasks, 4 jobs, 6 `oss` commands with an in-tab deterministic
+console, 5 tiered reservations on the egress/ingress node-spine,
+acronym-variable complex, and the Baphomet-Complex chain
+(subzero-backplane → Trinity-declination → inverted cruX → B2B spine →
+Atlantis surfacing). Symbolic/simulation only; no real RF/OTA emission.
 
 ## Tests
 

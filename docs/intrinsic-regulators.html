@@ -101,6 +101,28 @@ video{width:100%;background:#000;border:1px solid var(--line)}
 </section>
 </div>
 
+<h2>OSS ESSENTIALS — OPERABLE SYNTHESIS SERVER (AIRLINK v2.9.0)</h2>
+<div class="panel">
+<p>Integrated from the live-phone-call-emulator <strong>oss/</strong> essentials tree (<code>variables/oss.variables.json</code>, <code>tasks/</code>, <code>jobs/</code>, <code>commands/</code>, <code>backplanes/subzero-backplane.md</code>, <code>realms/inverted-crux.md</code>): RF-embedded adaptive node-CPU self-generating script-daemon (deterministic templates only, never executes untrusted input), internal-external / over-the-air Zenith-axis emission model with antipodal-radar receptive-sensor, 5 multi-level tiered reservations, adaptive continuity egress/ingress parallel-intersecting loop edge as node-spine.</p>
+<p><strong>7 essential tasks:</strong> discover-regulators · sweep-radius · shadow-sensors · convert-binary · recognize-timer · lock-thermo · sync-zenith-grid<br>
+<strong>4 jobs:</strong> radius-watch · ledger-continuity · reservation-keeper · spine-aligner<br>
+<strong>5 reservation tiers:</strong> tier-1-intrinsic · tier-2-dielectric · tier-3-iot · tier-4-telemetry · tier-5-zenith</p>
+<p><strong>Acronym-variable complex:</strong> OSS Operable Synthesis Server · B2B backplane-to-backplane spine-complex · RF radio-frequency (model input only) · OTA over-the-air (simulated) · CPU node-CPU intell · EGRESS/INGRESS adaptive continuity edges · CRUX inverted cruX.</p>
+<p><strong>Baphomet-Complex:</strong> hierarchical subzero-backplane → Trinity-declination (initiation → descent → nocturnal silence) → inverted cruX between “The Horns of a Rebel” → B2B spine-complex → Atlantis surfacing from the wetware/waterfield complex; Jinn (Lucifer/Iblis) at the crux of Hermes, left shoulder digital, right shoulder physical, union-of-opposites.</p>
+<label for="ossInput">OSS command (in-tab model — nothing executed, no RF/OTA emitted)</label>
+<input id="ossInput" type="text" value="oss status" aria-label="OSS command">
+<div>
+<button class="ossCmd" type="button" data-cmd="oss status">oss status</button>
+<button class="ossCmd" type="button" data-cmd="oss emit zenith">oss emit zenith</button>
+<button class="ossCmd" type="button" data-cmd="oss radar antipode">oss radar antipode</button>
+<button class="ossCmd" type="button" data-cmd="oss reserve tier-5-zenith">oss reserve tier-5-zenith</button>
+<button class="ossCmd" type="button" data-cmd="oss spine align b2b">oss spine align b2b</button>
+<button class="ossCmd" type="button" data-cmd="oss atlantis surface">oss atlantis surface</button>
+<button id="ossRunBtn" type="button">▶ RUN OSS COMMAND</button>
+</div>
+<p class="readout" id="ossReadout" aria-live="polite">OSS console ready. Symbolic/simulation model, external_actions_enabled=false.</p>
+</div>
+
 <h2>AIRLINK STREAM LINK — LIVE-PHONE-CALL-EMULATOR</h2>
 <div class="panel">
 <p>Registry-agent REG-AGENT-01 is assigned to every receptive sensor above and mirrored to the AIRLINK node identities: ZENITH-01 (TEL-001, zenith figure) and SOLAR-02 (TEL-002, solar figure). Capsule-contained organism-bot and CPU intell nodes register under CUBE-CORE.</p>
@@ -314,6 +336,22 @@ $("airlinkBtn").addEventListener("click",async()=>{
    " · external_actions_enabled="+(j.external_actions_enabled===true?"true":"false")+" · registry-agent REG-AGENT-01";
  }catch(e){$("airlinkReadout").textContent="AIRLINK health UNAVAILABLE from this origin ("+e.message+"). No data fabricated; open the AIRLINK dashboard link above.";}
 });
+const OSS_COMMANDS=["oss status","oss emit zenith","oss radar antipode","oss reserve <tier>","oss spine align b2b","oss atlantis surface"];
+const OSS_TIERS=["tier-1-intrinsic","tier-2-dielectric","tier-3-iot","tier-4-telemetry","tier-5-zenith"];
+function ossRun(raw){
+ const cmd=raw.trim().toLowerCase().replace(/\s+/g," ");let out;
+ if(cmd==="oss status")out="OSS Operable Synthesis Server · 7 tasks · 4 jobs · 5 reservation tiers · registry-agent REG-AGENT-01 · SIMULATED";
+ else if(cmd==="oss emit zenith")out="SIMULATED zenith-axis emission model from ZENITH-01 (+Z 1.778 m). RF emitted: false. OTA: simulated only.";
+ else if(cmd==="oss radar antipode"){sweepAngle=180;sweepStep();out="SIMULATED antipodal-radar receptive-sensor sweep at 180° — see radius watch readout above.";}
+ else if(cmd.startsWith("oss reserve ")){const tier=cmd.slice(12);
+  out=OSS_TIERS.includes(tier)?"Reserved "+tier+" on parallel-intersecting egress/ingress node-spine (simulated).":"Unknown tier. Tiers: "+OSS_TIERS.join(", ");}
+ else if(cmd==="oss spine align b2b")out="B2B spine-complex aligned (simulated): subzero-backplane → Trinity-declination → inverted cruX → B2B spine → Atlantis surfacing.";
+ else if(cmd==="oss atlantis surface")out="Atlantis surfacing from wetware/waterfield complex (symbolic model) · 98.6 °F node-lock anchored · SIMULATED.";
+ else out="Unknown command. Commands: "+OSS_COMMANDS.join(" · ");
+ $("ossReadout").textContent="> "+cmd+"\n"+out+"\nexternal_actions_enabled=false";
+}
+document.querySelectorAll(".ossCmd").forEach(b=>b.addEventListener("click",()=>{$("ossInput").value=b.dataset.cmd;ossRun(b.dataset.cmd);}));
+$("ossRunBtn").addEventListener("click",()=>ossRun($("ossInput").value));
 </script>
 </body>
 </html>

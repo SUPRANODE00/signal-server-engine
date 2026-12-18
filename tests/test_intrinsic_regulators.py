@@ -5,10 +5,11 @@ import unittest
 import wave
 
 from api.intrinsic_regulators import (
-    BODY_NODE_LOCK_F, REGISTRY, auto_synchronize, binary_conversion,
-    byte_tones, discovery, ev_to_joules, f_to_c, joules_to_calories,
-    node_lock, period_ns, photon_ev, radius_sweep, timer_recognition,
-    wav_bytes,
+    BAPHOMET_COMPLEX, BODY_NODE_LOCK_F, OSS_ACRONYMS, OSS_COMMANDS,
+    OSS_JOBS, OSS_RESERVATION_TIERS, OSS_TASKS, REGISTRY,
+    auto_synchronize, binary_conversion, byte_tones, discovery,
+    ev_to_joules, f_to_c, joules_to_calories, node_lock, oss_command,
+    period_ns, photon_ev, radius_sweep, timer_recognition, wav_bytes,
 )
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -92,6 +93,34 @@ class IntrinsicRegulatorTests(unittest.TestCase):
             self.assertIn(token, html, token)
         # Devices start only from consent buttons; no auto-start on load.
         self.assertEqual(html.count("getUserMedia"), 2)
+
+    def test_oss_essentials_integrated(self):
+        self.assertEqual(len(OSS_TASKS), 7)
+        self.assertEqual(len(OSS_JOBS), 4)
+        self.assertEqual(len(OSS_COMMANDS), 6)
+        self.assertEqual(len(OSS_RESERVATION_TIERS), 5)
+        for key in ("OSS", "B2B", "RF", "OTA", "CPU", "EGRESS",
+                    "INGRESS", "CRUX"):
+            self.assertIn(key, OSS_ACRONYMS)
+        self.assertTrue(any("subzero-backplane" in s
+                            for s in BAPHOMET_COMPLEX))
+        status = oss_command("oss status")
+        self.assertTrue(status["simulated"])
+        self.assertFalse(status["external_actions_enabled"])
+        emit = oss_command("oss emit zenith")
+        self.assertFalse(emit["rf_emitted"])
+        self.assertEqual(oss_command("oss reserve 5")["reserved"],
+                         "tier-5-zenith")
+        self.assertIn("error", oss_command("oss rm -rf /"))
+        html = read(DOCS, "intrinsic-regulators.html")
+        for token in ("Operable Synthesis Server", "oss emit zenith",
+                      "oss radar antipode", "oss spine align b2b",
+                      "oss atlantis surface", "subzero-backplane",
+                      "Trinity-declination", "inverted cruX",
+                      "Horns of a Rebel", "union-of-opposites",
+                      "antipodal-radar", "egress/ingress",
+                      "never executes untrusted input"):
+            self.assertIn(token, html, token)
 
     def test_nav_and_sitemap(self):
         self.assertIn('href="intrinsic-regulators.html"',
