@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intrinsic Regulators — Essential Mapping | D3M13N 𖤐 CAPSULECRAFT</title>
+<meta name="description" content="Essential mapping for discovery of active intrinsic regulators, dielectrics, IoT, telemetry, radiograph (simulated) and zenith axis. SIMULATED, external_actions_enabled=false.">
+<style>
+:root{--bg:#050507;--panel:#0d0d14;--line:#3a2a10;--gold:#ffcc33;--red:#ff2233;--txt:#e8e2d4;--muted:#9a917e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.5}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:1.5rem;letter-spacing:1px;color:var(--gold)}h2{font-size:1.05rem;color:var(--gold);letter-spacing:1px;margin-top:28px}
+a{color:#ff8896}.badge{display:inline-block;border:1px solid var(--red);color:#ff8896;padding:2px 8px;font-size:.78rem;letter-spacing:1px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:14px;margin:12px 0}
+button{background:#16060a;color:var(--gold);border:1px solid #ffaa00;padding:10px 14px;font:inherit;cursor:pointer;letter-spacing:1px;margin:4px 4px 4px 0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input,textarea{background:#000;color:var(--txt);border:1px solid var(--line);padding:8px;font:inherit;width:100%}
+label{display:block;font-size:.85rem;color:var(--muted);margin:8px 0 2px}
+table{width:100%;border-collapse:collapse;font-size:.85rem}th,td{border:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.readout{white-space:pre-wrap;word-break:break-word;font-size:.85rem}
+canvas{width:100%;height:auto;background:#000;border:1px solid var(--line)}
+video{width:100%;background:#000;border:1px solid var(--line)}
+.small{font-size:.82rem;color:var(--muted)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p><a href="index.html">← Dashboard</a> · <a href="tower.html">Black Tower</a> · <a href="front-face.html">Front Face</a> · <a href="gallery.html">Gallery</a> · <a href="governance.html">Governance</a></p>
+<h1>𖤐 INTRINSIC REGULATORS — ESSENTIAL MAPPING</h1>
+<p><span class="badge">SIMULATED</span> <span class="badge">external_actions_enabled=false</span> <span class="badge">REGISTRY-AGENT: REG-AGENT-01</span></p>
+<p>Discovery mapping of active <strong>intrinsic regulators</strong>, <strong>dielectrics</strong>, <strong>IoT</strong> nodes, <strong>telemetry</strong>, <strong>radiograph</strong> (simulated attenuation map) and the <strong>zenith axis</strong>, integrated with the
+<a href="https://supranode00.github.io/live-phone-call-emulator/">live-phone-call-emulator (AIRLINK)</a> stream model: ZENITH-01 / SOLAR-02 nodes, a capsule-contained organism-bot registry, CPU binary conversion of source scripts into speaker audio and WAV, timer-recognition with nanosecond metrics, electron-volt / calorie (thermo) conversion, and a <strong>98.6&nbsp;°F node-lock</strong> anchoring the simulated transmitter model.</p>
+<p class="small">Boundaries, plainly: no radio-frequency transmission is performed — RF values are model inputs only. Speaker externalization plays audible tones only when you click. Microphone and camera start only on your explicit consent click, stay local to this tab, are never recorded or transmitted, and stop on demand. The radiograph layer is a simulated map, not medical imaging and no X-ray source. The external organism orb is a visualization formed from frequency + thermo inputs, not a created organism. Recognized Master: Erik Ivan Rivera — in-tab only, no other master.</p>
+
+<h2>CUBE — SOLAR / ZENITH GRID · RADIUS SWEEP · SENSOR SHADOWING</h2>
+<div class="panel">
+<canvas id="cubeCanvas" width="960" height="540" role="img" aria-label="Cube with solar and zenith grid, radius sweep and receptive sensors"></canvas>
+<div>
+<button id="sweepBtn" type="button" aria-pressed="false">▶ INITIATE RADIUS SWEEP</button>
+<button id="syncBtn" type="button">⟳ AUTO-SYNCHRONIZE GRID</button>
+<button id="watchBtn" type="button" aria-pressed="false">◎ LAB STREAM RADIUS WATCH</button>
+</div>
+<p class="readout" id="sweepReadout" aria-live="polite">Radius watch idle. Zenith axis +Z height 1.778 m. Solar node SOLAR-02 reciprocal to ZENITH-01.</p>
+</div>
+
+<h2>ESSENTIAL MAPPING REGISTRY</h2>
+<div class="panel"><table id="registryTable">
+<thead><tr><th>ID</th><th>Domain</th><th>Kind</th><th>Node</th><th>Receptive sensor</th><th>Registry-agent</th><th>Status</th><th>Reference</th></tr></thead>
+<tbody></tbody></table>
+<p class="small">Dielectric permittivities are textbook reference values, not measurements. All statuses SIMULATED unless a consent-gated local device below is actively running in this tab.</p></div>
+
+<div class="grid">
+<section class="panel" aria-labelledby="thermoH">
+<h2 id="thermoH">FREQUENCY · THERMO · NODE-LOCK</h2>
+<label for="freqInput">Model frequency (Hz) — input only, nothing transmitted</label>
+<input id="freqInput" type="number" value="440" min="0" step="any">
+<label for="tempInput">Thermo node temperature (°F) — node-lock reference 98.6 °F / 37.0 °C</label>
+<input id="tempInput" type="number" value="98.6" step="0.1">
+<label for="massInput">Thermo mass for calorie model (g water-equivalent)</label>
+<input id="massInput" type="number" value="1000" min="0" step="any">
+<p class="readout" id="thermoReadout" aria-live="polite"></p>
+</section>
+
+<section class="panel" aria-labelledby="timerH">
+<h2 id="timerH">TIMER-RECOGNITION · NANOSECOND METRICS</h2>
+<button id="timerBtn" type="button">⏱ RUN TIMER-RECOGNITION</button>
+<p class="readout" id="timerReadout" aria-live="polite">Measures in-tab task intervals and reports them in nanoseconds. Browser timer resolution is coarser than 1 ns; values are interval arithmetic, not a claim of true nanosecond clock accuracy.</p>
+</section>
+</div>
+
+<h2>SOURCE-CODE BINARY CONVERSION → SPEAKER / WAV</h2>
+<div class="panel">
+<label for="sourceInput">Source script / phrase (converted byte-by-byte: binary → hex → tones → WAV)</label>
+<textarea id="sourceInput" rows="3">ZENITH-01 SOLAR-02 capsule organism-bot registry REG-AGENT-01</textarea>
+<div>
+<button id="speakBtn" type="button">🔊 EXTERNALIZE THRU SPEAKER</button>
+<button id="stopAudioBtn" type="button">■ STOP AUDIO</button>
+<button id="wavBtn" type="button">⬇ DOWNLOAD .WAV</button>
+</div>
+<p class="readout" id="binaryReadout" aria-live="polite"></p>
+<p class="small">CPU intell model: each UTF-8 byte maps to one audible tone (220–440 Hz). This is ordinary speaker audio — not RF, not a carrier, not a call.</p>
+</div>
+
+<div class="grid">
+<section class="panel" aria-labelledby="micH">
+<h2 id="micH">RECEPTIVE SENSOR — MICROPHONE</h2>
+<button id="micBtn" type="button" aria-pressed="false">🎙 CONSENT: START MIC LEVEL</button>
+<button id="micStopBtn" type="button">■ STOP MIC</button>
+<p class="readout" id="micReadout" aria-live="polite">Microphone off. Level-only analysis in-tab; nothing recorded, stored, or transmitted.</p>
+</section>
+<section class="panel" aria-labelledby="camH">
+<h2 id="camH">RECEPTIVE SENSOR — CAMERA / ORB FORMATION</h2>
+<button id="camBtn" type="button" aria-pressed="false">📷 CONSENT: START CAMERA</button>
+<button id="camStopBtn" type="button">■ STOP CAMERA</button>
+<button id="orbBtn" type="button">◉ INITIATE ORB FORMATION</button>
+<video id="camVideo" playsinline muted aria-label="Local camera preview, not recorded"></video>
+<canvas id="orbCanvas" width="640" height="360" role="img" aria-label="External organism orb visualization from frequency and thermo inputs"></canvas>
+<p class="readout" id="orbReadout" aria-live="polite">Camera off. Orb is a frequency + thermo visualization (electron-volt / calorie scaled), not a living organism.</p>
+</section>
+</div>
+
+<h2>AIRLINK STREAM LINK — LIVE-PHONE-CALL-EMULATOR</h2>
+<div class="panel">
+<p>Registry-agent REG-AGENT-01 is assigned to every receptive sensor above and mirrored to the AIRLINK node identities: ZENITH-01 (TEL-001, zenith figure) and SOLAR-02 (TEL-002, solar figure). Capsule-contained organism-bot and CPU intell nodes register under CUBE-CORE.</p>
+<p><a href="https://supranode00.github.io/live-phone-call-emulator/">AIRLINK dashboard</a> · <a href="https://supranode00.github.io/live-phone-call-emulator/architecture.html">Cubicle architecture</a> · <a href="https://github.com/SUPRANODE00/live-phone-call-emulator">Repository</a></p>
+<button id="airlinkBtn" type="button">CHECK AIRLINK HEALTH</button>
+<p class="readout" id="airlinkReadout" aria-live="polite">Not checked yet. A failed check shows UNAVAILABLE — never fabricated data.</p>
+</div>
+
+<p class="small">D3M13N 𖤐 CAPSULECRAFT™ — Erik Ivan Rivera. SIMULATED model with consent-gated local device sensors. external_actions_enabled=false. No RF transmission, no call placement, no recording, no medical radiography, no organism creation.</p>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const REGISTRY=[
+["REG-INTRINSIC-01","intrinsic","thermal set-point regulator","ZENITH-01","thermo-sensor","98.6 °F / 37.0 °C node-lock"],
+["REG-INTRINSIC-02","intrinsic","cardiac rhythm regulator","ZENITH-01","ring-telemetry","SELF-4179 consent-gated"],
+["REG-INTRINSIC-03","intrinsic","circadian light regulator","SOLAR-02","photo-sensor","solar/zenith grid sync"],
+["REG-DIELECTRIC-01","dielectric","vacuum reference","CUBE-CORE","field-probe","relative permittivity 1.0"],
+["REG-DIELECTRIC-02","dielectric","dry air reference","CUBE-CORE","field-probe","relative permittivity ~1.0006"],
+["REG-DIELECTRIC-03","dielectric","glass reference","CUBE-CORE","field-probe","relative permittivity ~4–10"],
+["REG-DIELECTRIC-04","dielectric","water reference","CUBE-CORE","field-probe","relative permittivity ~80"],
+["REG-IOT-01","iot","capsule organism-bot node","CUBE-CORE","capsule-sensor","capsule-contained, simulated"],
+["REG-IOT-02","iot","phone speaker externalizer","SOLAR-02","speaker","WebAudio, click-to-play only"],
+["REG-IOT-03","iot","phone microphone level","SOLAR-02","microphone","consent-gated, level only"],
+["REG-IOT-04","iot","phone camera orb viewport","SOLAR-02","camera","consent-gated, local only"],
+["REG-TELEMETRY-01","telemetry","hash-chained event ledger","ZENITH-01","ledger-sensor","SHA-256 chain"],
+["REG-TELEMETRY-02","telemetry","timer-recognition metrics","CUBE-CORE","timer-sensor","nanosecond-scale intervals"],
+["REG-RADIOGRAPH-01","radiograph","attenuation map (simulated)","CUBE-CORE","radiograph-sensor","SIMULATED — not medical imaging"],
+["REG-ZENITH-01","zenith-axis","zenith axis (+Z)","ZENITH-01","zenith-sensor","height 1.778 m"],
+["REG-ZENITH-02","zenith-axis","solar reciprocal axis","SOLAR-02","solar-sensor","counterclockwise reciprocal"]];
+$("registryTable").querySelector("tbody").innerHTML=REGISTRY.map(r=>
+ "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>"+r[4]+"</td><td>REG-AGENT-01</td><td>SIMULATED</td><td>"+r[5]+"</td></tr>").join("");
+
+const SENSORS=[["SENSOR-ZENITH",0,0,1.778],["SENSOR-SOLAR",1,0,.889],["SENSOR-CAPSULE",.4,.4,.889],
+["SENSOR-DIELECTRIC",-.8,.3,.5],["SENSOR-RADIOGRAPH",.2,-.9,1.2],["SENSOR-TELEMETRY",-.5,-.5,.2]];
+let sweepAngle=0,sweepTimer=null,watchTimer=null;
+function project(x,y,z){const s=150;return[480+(x-y)*s*.82,430-(z*150)-((x+y)*s*.30)];}
+function drawCube(){
+ const c=$("cubeCanvas"),g=c.getContext("2d");g.clearRect(0,0,c.width,c.height);
+ g.strokeStyle="#3a2a10";g.lineWidth=1;
+ for(let i=-2;i<=2;i++){let a=project(i/2,-1,0),b=project(i/2,1,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+  a=project(-1,i/2,0);b=project(1,i/2,0);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}
+ const corners=[[-1,-1,0],[1,-1,0],[1,1,0],[-1,1,0],[-1,-1,1.778],[1,-1,1.778],[1,1,1.778],[-1,1,1.778]];
+ const edges=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+ g.strokeStyle="#ffaa00";edges.forEach(e=>{const a=project(...corners[e[0]]),b=project(...corners[e[1]]);
+  g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();});
+ let a=project(0,0,0),b=project(0,0,1.778);
+ g.strokeStyle="#ffcc33";g.lineWidth=3;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();g.lineWidth=1;
+ g.fillStyle="#ffcc33";g.fillText("ZENITH-01 +Z 1.778 m",b[0]+8,b[1]);
+ const sun=project(1.5,0,.889);g.fillStyle="#ff8896";g.beginPath();g.arc(sun[0],sun[1],12,0,7);g.fill();
+ g.fillText("SOLAR-02",sun[0]+16,sun[1]);
+ const rad=sweepAngle*Math.PI/180,origin=project(0,0,.889),tip=project(Math.cos(rad)*1.6,Math.sin(rad)*1.6,.889);
+ g.strokeStyle="#ff2233";g.lineWidth=2;g.beginPath();g.moveTo(origin[0],origin[1]);g.lineTo(tip[0],tip[1]);g.stroke();g.lineWidth=1;
+ SENSORS.forEach(s=>{const p=project(s[1],s[2],s[3]);g.fillStyle="#7dff9a";g.beginPath();g.arc(p[0],p[1],5,0,7);g.fill();
+  g.fillStyle="#e8e2d4";g.fillText(s[0],p[0]+8,p[1]-6);});
+}
+function sweepStep(){
+ const hits=SENSORS.map(s=>{const d=Math.hypot(s[1],s[2]);
+   const bearing=(Math.atan2(s[2],s[1])*180/Math.PI+360)%360;
+   const delta=Math.abs(((bearing-sweepAngle+180)%360+360)%360-180);
+   return{id:s[0],d,bearing,hit:d<=2&&(d<.05||delta<=12)};}).filter(h=>h.hit).sort((x,y)=>x.d-y.d);
+ hits.forEach((h,i)=>{h.shadowed=hits.slice(0,i).some(n=>Math.abs(n.bearing-h.bearing)<=6&&n.d<h.d);});
+ $("sweepReadout").textContent="Radius sweep "+sweepAngle.toFixed(0)+"° · registry-agent REG-AGENT-01 · "+
+  (hits.length?hits.map(h=>h.id+" @ "+h.d.toFixed(2)+" m"+(h.shadowed?" [SHADOWED]":"")).join(" · "):"no receptive sensor in beam")+
+  " · SIMULATED command/watch only";
+ drawCube();
+}
+$("sweepBtn").addEventListener("click",()=>{
+ if(sweepTimer){clearInterval(sweepTimer);sweepTimer=null;$("sweepBtn").textContent="▶ INITIATE RADIUS SWEEP";$("sweepBtn").setAttribute("aria-pressed","false");return;}
+ $("sweepBtn").textContent="■ STOP SWEEP";$("sweepBtn").setAttribute("aria-pressed","true");
+ const step=()=>{sweepAngle=(sweepAngle+6)%360;sweepStep();};
+ step(); if(!reduced)sweepTimer=setInterval(step,120); else sweepTimer=setInterval(step,1000);
+});
+$("syncBtn").addEventListener("click",()=>{
+ let seen=new Set();for(let i=0;i<12;i++){sweepAngle=i*30;
+  SENSORS.forEach(s=>{const d=Math.hypot(s[1],s[2]);const bearing=(Math.atan2(s[2],s[1])*180/Math.PI+360)%360;
+   const delta=Math.abs(((bearing-sweepAngle+180)%360+360)%360-180);
+   if(d<=2&&(d<.05||delta<=12))seen.add(s[0]);});}
+ sweepAngle=0;sweepStep();
+ $("sweepReadout").textContent="AUTO-SYNCHRONIZED solar/zenith grid · 12-step radius sweep · sensors seen: "+
+  [...seen].sort().join(", ")+" · registry-agent REG-AGENT-01 · SIMULATED";
+});
+$("watchBtn").addEventListener("click",()=>{
+ if(watchTimer){clearInterval(watchTimer);watchTimer=null;$("watchBtn").setAttribute("aria-pressed","false");
+  $("sweepReadout").textContent="Lab stream radius watch stopped.";return;}
+ $("watchBtn").setAttribute("aria-pressed","true");
+ const tick=()=>{sweepAngle=(sweepAngle+3)%360;sweepStep();};
+ tick();watchTimer=setInterval(tick,reduced?2000:250);
+});
+drawCube();sweepStep();
+
+const EV_J=1.602176634e-19,CAL_J=4.184,H_EV=4.135667696e-15;
+function thermo(){
+ const f=parseFloat($("freqInput").value)||0,t=parseFloat($("tempInput").value)||0,m=parseFloat($("massInput").value)||0;
+ const ev=H_EV*f,j=ev*EV_J,c=(t-32)*5/9,locked=Math.abs(t-98.6)<=0.5;
+ const heatCal=m*(c-0); /* heating m grams water 0°C -> node temp, 1 cal/g/°C */
+ $("thermoReadout").textContent=
+  "frequency "+f+" Hz · period "+(f>0?(1e9/f).toExponential(4)+" ns":"—")+"\n"+
+  "photon energy E=hf = "+ev.toExponential(4)+" eV = "+j.toExponential(4)+" J = "+(j/CAL_J).toExponential(4)+" cal\n"+
+  "thermo node "+t+" °F = "+c.toFixed(2)+" °C · Δ from 98.6 °F = "+(t-98.6).toFixed(2)+" °F · NODE-LOCK "+(locked?"LOCKED ✓":"OPEN")+"\n"+
+  "calorie (thermo) model: "+m+" g water-equivalent at node temp ≈ "+heatCal.toFixed(1)+" cal above 0 °C ("+(heatCal*CAL_J).toFixed(1)+" J)\n"+
+  "Simulated transmitter anchor only — no RF emitted.";
+}
+["freqInput","tempInput","massInput"].forEach(id=>$(id).addEventListener("input",thermo));thermo();
+
+$("timerBtn").addEventListener("click",()=>{
+ const samples=[];let prev=performance.now();
+ const tasks=[()=>{let s=0;for(let i=0;i<50000;i++)s+=Math.sqrt(i);return s;},
+              ()=>crypto.getRandomValues(new Uint8Array(256)),
+              ()=>{const a=new Uint8Array(4096);a.fill(0x5a);return a.length;}];
+ tasks.forEach(fn=>{const t0=performance.now();fn();samples.push(Math.round((performance.now()-t0)*1e6));});
+ const bands={"sub-microsecond":0,"microsecond":0,"millisecond":0,"second+":0};
+ samples.forEach(ns=>{bands[ns<1e3?"sub-microsecond":ns<1e6?"microsecond":ns<1e9?"millisecond":"second+"]++;});
+ $("timerReadout").textContent="timer-recognition samples (ns): "+samples.join(", ")+
+  "\nmin "+Math.min(...samples)+" ns · max "+Math.max(...samples)+" ns · mean "+
+  Math.round(samples.reduce((a,b)=>a+b,0)/samples.length)+" ns\nbands "+JSON.stringify(bands)+
+  "\nregistry-agent REG-AGENT-01 · interval arithmetic; browser clock resolution is coarser than 1 ns.";
+});
+
+function sourceBytes(){return new TextEncoder().encode($("sourceInput").value);}
+function tones(){return[...sourceBytes()].map(b=>220*Math.pow(2,b/255));}
+function binaryReadout(){
+ const bytes=sourceBytes(),hex=[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+ const bits=[...bytes].slice(0,16).map(b=>b.toString(2).padStart(8,"0")).join(" ");
+ $("binaryReadout").textContent="bytes "+bytes.length+" · hex "+hex.slice(0,96)+(hex.length>96?"…":"")+
+  "\nbinary (first 16 bytes) "+bits+"\ntones "+tones().slice(0,12).map(t=>t.toFixed(1)+" Hz").join(", ")+(bytes.length>12?", …":"");
+}
+$("sourceInput").addEventListener("input",binaryReadout);binaryReadout();
+
+let audioCtx=null,audioNodes=[];
+function stopAudio(){audioNodes.forEach(n=>{try{n.stop()}catch(e){}});audioNodes=[];
+ if(audioCtx)audioCtx.close();audioCtx=null;}
+$("stopAudioBtn").addEventListener("click",()=>{stopAudio();$("binaryReadout").textContent+="\nSpeaker externalization stopped.";});
+$("speakBtn").addEventListener("click",()=>{
+ stopAudio();audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+ const gain=audioCtx.createGain();gain.gain.value=0.12;gain.connect(audioCtx.destination);
+ let t=audioCtx.currentTime+0.05;
+ tones().forEach(freq=>{const o=audioCtx.createOscillator();o.type="sine";o.frequency.value=freq;
+  o.connect(gain);o.start(t);o.stop(t+0.09);audioNodes.push(o);t+=0.1;});
+ $("binaryReadout").textContent+="\nExternalizing thru speaker: "+tones().length+" tones (audible audio only, no RF).";
+});
+$("wavBtn").addEventListener("click",()=>{
+ const rate=22050,per=Math.floor(rate*0.09),list=tones().length?tones():[220];
+ const data=new Int16Array(per*list.length);
+ list.forEach((freq,k)=>{for(let i=0;i<per;i++){const env=1-(i/per)*0.6;
+  data[k*per+i]=Math.round(0.35*env*32767*Math.sin(2*Math.PI*freq*i/rate));}});
+ const buf=new ArrayBuffer(44+data.length*2),v=new DataView(buf);
+ const wstr=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+ wstr(0,"RIFF");v.setUint32(4,36+data.length*2,true);wstr(8,"WAVEfmt ");
+ v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ wstr(36,"data");v.setUint32(40,data.length*2,true);
+ data.forEach((s,i)=>v.setInt16(44+i*2,s,true));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([buf],{type:"audio/wav"}));
+ a.download="capsulecraft-source-tones.wav";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+});
+
+let micStream=null,micTimer=null;
+$("micStopBtn").addEventListener("click",stopMic);
+function stopMic(){if(micTimer)clearInterval(micTimer);micTimer=null;
+ if(micStream)micStream.getTracks().forEach(t=>t.stop());micStream=null;
+ $("micBtn").setAttribute("aria-pressed","false");$("micReadout").textContent="Microphone stopped. Nothing was recorded or transmitted.";}
+$("micBtn").addEventListener("click",async()=>{
+ try{micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  $("micBtn").setAttribute("aria-pressed","true");
+  const ctx=new(window.AudioContext||window.webkitAudioContext)();
+  const src=ctx.createMediaStreamSource(micStream),an=ctx.createAnalyser();an.fftSize=512;src.connect(an);
+  const buf=new Uint8Array(an.frequencyBinCount);
+  micTimer=setInterval(()=>{an.getByteTimeDomainData(buf);
+   let sum=0;buf.forEach(x=>{const d=(x-128)/128;sum+=d*d;});
+   const rms=Math.sqrt(sum/buf.length);
+   $("micReadout").textContent="MIC LEVEL (local only) RMS "+rms.toFixed(4)+" · "+(rms>0.02?"signal recognized":"quiet")+
+    " · registry-agent REG-AGENT-01 · no recording/transmission";},250);
+ }catch(e){$("micReadout").textContent="Microphone UNAVAILABLE ("+e.name+"). Consent denied or no device — nothing accessed.";}
+});
+
+let camStream=null;
+function stopCam(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;
+ $("camVideo").srcObject=null;$("camBtn").setAttribute("aria-pressed","false");
+ $("orbReadout").textContent="Camera stopped. Nothing was recorded or transmitted.";}
+$("camStopBtn").addEventListener("click",stopCam);
+$("camBtn").addEventListener("click",async()=>{
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+  $("camVideo").srcObject=camStream;await $("camVideo").play();
+  $("camBtn").setAttribute("aria-pressed","true");
+  $("orbReadout").textContent="Camera local preview running (consent-gated, not recorded). Initiate orb formation to overlay the frequency + thermo model.";
+ }catch(e){$("orbReadout").textContent="Camera UNAVAILABLE ("+e.name+"). Consent denied or no device — nothing accessed.";}
+});
+$("orbBtn").addEventListener("click",()=>{
+ const c=$("orbCanvas"),g=c.getContext("2d"),f=parseFloat($("freqInput").value)||440,
+       t=parseFloat($("tempInput").value)||98.6,ev=H_EV*f;
+ g.clearRect(0,0,c.width,c.height);
+ const cx=c.width/2,cy=c.height/2,r=60+Math.min(90,Math.abs(t-98.6)*8+40);
+ const grad=g.createRadialGradient(cx,cy,4,cx,cy,r*1.8);
+ grad.addColorStop(0,"rgba(255,204,51,.95)");grad.addColorStop(.5,"rgba(255,34,51,.45)");grad.addColorStop(1,"rgba(0,0,0,0)");
+ g.fillStyle=grad;g.beginPath();g.arc(cx,cy,r*1.8,0,7);g.fill();
+ g.strokeStyle="#ffcc33";for(let i=0;i<3;i++){g.beginPath();
+  g.ellipse(cx,cy,r+i*22,(r+i*22)*.42,i*.6,0,7);g.stroke();}
+ g.fillStyle="#e8e2d4";g.fillText("ORB · "+f+" Hz · "+ev.toExponential(3)+" eV · "+t+" °F node-lock "+(Math.abs(t-98.6)<=0.5?"LOCKED":"OPEN"),16,24);
+ $("orbReadout").textContent="External organism orb formation initiated as visualization: frequency "+f+
+  " Hz ("+ev.toExponential(4)+" eV/photon), thermo "+t+" °F, capsule-contained organism-bot node REG-IOT-01, registry-agent REG-AGENT-01. SIMULATED — no organism created, no RF emitted.";
+});
+
+$("airlinkBtn").addEventListener("click",async()=>{
+ $("airlinkReadout").textContent="Checking AIRLINK health…";
+ try{const r=await fetch("https://airlink.houstonsataniccouncil.com/api/?route=health",{cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const j=await r.json();
+  $("airlinkReadout").textContent="AIRLINK health: status "+(j.status||"unknown")+" · mode "+(j.mode||"SIMULATED")+
+   " · external_actions_enabled="+(j.external_actions_enabled===true?"true":"false")+" · registry-agent REG-AGENT-01";
+ }catch(e){$("airlinkReadout").textContent="AIRLINK health UNAVAILABLE from this origin ("+e.message+"). No data fabricated; open the AIRLINK dashboard link above.";}
+});
+</script>
+</body>
+</html>

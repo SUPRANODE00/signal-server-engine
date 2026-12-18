@@ -299,6 +299,29 @@ robots is advisory), and an illuminism registry (anomalies, threat, data,
 labs, organic endpoint/wetware consent-gated own-body only, micro-verbal
 potentials; no location tracking of anyone).
 
+## Intrinsic Regulators — Essential Mapping
+
+**Page:** `docs/intrinsic-regulators.html` — discovery mapping of active
+intrinsic regulators, dielectrics (textbook reference permittivities),
+IoT nodes, telemetry, radiograph (simulated attenuation map only, not
+medical imaging, no X-ray source) and the zenith axis (+Z, 1.778 m),
+integrated with the live-phone-call-emulator (AIRLINK) ZENITH-01 /
+SOLAR-02 stream model. Registry-agent **REG-AGENT-01** is assigned to
+every receptive sensor. Cube with solar/zenith grid: initiate-radius
+sweep, auto-synchronize, lab stream radius watch, and per-sensor
+shadowing. Source-code binary conversion (bytes → binary/hex → tones)
+externalizes through the speaker on explicit click (WebAudio) and
+downloads as a generated `.wav`. Microphone level and camera preview
+are consent-gated, local to the tab, never recorded or transmitted.
+Timer-recognition reports nanosecond-scale intervals (browser clock
+resolution is coarser than 1 ns). Frequency/thermo panel converts
+electron-volts and calories and anchors the simulated transmitter
+model to a **98.6 °F / 37.0 °C node-lock**. The external organism orb
+is a frequency + thermo visualization, not a created organism. No RF
+transmission is performed; `external_actions_enabled=false`.
+Python mirror: `api/intrinsic_regulators.py` (registry, conversions,
+WAV rendering, radius sweep/shadowing, CLI discovery JSON).
+
 ## Tests
 
 ```bash
@@ -317,6 +340,8 @@ docs/tower.html                 Black Tower Three.js 3D-4D mirror-tunnel page
 docs/gallery.html               Auto-transition artwork gallery
 docs/governance.html            Governance / trademark / endpoint registry
 docs/front-face.html            Front-face firewall + light circuitry trigger
+docs/intrinsic-regulators.html  Essential mapping: regulators/dielectrics/IoT/telemetry
+api/intrinsic_regulators.py     Registry, eV/calorie/node-lock, WAV, radius sweep
 docs/robots.txt / sitemap.xml   Crawler etiquette (advisory on subpath)
 docs/404.html                   Branded custom 404 (GitHub Pages)
 docs/assets/gallery/            Gallery images (EXIF stripped, redacted)
