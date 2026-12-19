@@ -18,6 +18,16 @@ Backends:
 The stored columns are exactly the hashed record fields (including
 ``external_actions_enabled``) plus ``sha256_chain``, so ``verify_integrity``
 can reconstruct the exact payload the daemon hashed.
+
+SSE-001: records also carry ``simulation``, ``carrier_registered``,
+``session_established``, ``media_verified``, ``previous_hash`` and
+``telemetry_source``. Those fields ARE part of the hashed payload for new
+records. ``sha256_chain``, its alias ``event_hash``, ``signature`` and
+``signature_status`` are stored but excluded from the hash (the signature
+is computed over the finished record, hash included). Legacy rows written
+before SSE-001 have NULL in every new column and verify against the legacy
+payload (``RECORD_FIELDS`` only). Telemetry columns (latency/jitter/packet
+loss) are nullable: unavailable measurements are NULL, never 0.
 """
 import hashlib
 import json
@@ -46,7 +56,26 @@ RECORD_FIELDS = [
     "external_actions_enabled",
 ]
 
+# SSE-001 fields added to the hashed payload for new records.
+NEW_RECORD_FIELDS = [
+    "simulation",
+    "carrier_registered",
+    "session_established",
+    "media_verified",
+    "previous_hash",
+    "telemetry_source",
+]
+
+# Full hashed payload for new (SSE-001) records.
+ALL_RECORD_FIELDS = RECORD_FIELDS + NEW_RECORD_FIELDS
+
+# Stored but never hashed: the hash itself, its alias, and the signature.
+UNHASHED_FIELDS = ["sha256_chain", "event_hash", "signature", "signature_status"]
+
 _BOOL_FIELDS = ("connection_verified", "external_actions_enabled")
+_NULLABLE_BOOL_FIELDS = (
+    "simulation", "carrier_registered", "session_established", "media_verified",
+)
 _FLOAT_FIELDS = (
     "monotonic_sec",
     "duration_seconds",
@@ -68,12 +97,21 @@ CREATE TABLE IF NOT EXISTS call_events (
     monotonic_sec REAL NOT NULL,
     source TEXT NOT NULL,
     duration_seconds REAL NOT NULL,
-    latency_ms REAL NOT NULL,
-    jitter_ms REAL NOT NULL,
-    packet_loss_pct REAL NOT NULL,
+    latency_ms REAL,
+    jitter_ms REAL,
+    packet_loss_pct REAL,
     connection_verified INTEGER NOT NULL,
     external_actions_enabled INTEGER NOT NULL,
-    sha256_chain TEXT NOT NULL
+    simulation INTEGER,
+    carrier_registered INTEGER,
+    session_established INTEGER,
+    media_verified INTEGER,
+    previous_hash TEXT,
+    telemetry_source TEXT,
+    sha256_chain TEXT NOT NULL,
+    event_hash TEXT,
+    signature TEXT,
+    signature_status TEXT
 )
 """
 
@@ -91,16 +129,25 @@ CREATE TABLE IF NOT EXISTS call_events (
     monotonic_sec DOUBLE NOT NULL,
     source VARCHAR(96) NOT NULL,
     duration_seconds DOUBLE NOT NULL,
-    latency_ms DOUBLE NOT NULL,
-    jitter_ms DOUBLE NOT NULL,
-    packet_loss_pct DOUBLE NOT NULL,
+    latency_ms DOUBLE NULL,
+    jitter_ms DOUBLE NULL,
+    packet_loss_pct DOUBLE NULL,
     connection_verified TINYINT(1) NOT NULL,
     external_actions_enabled TINYINT(1) NOT NULL,
-    sha256_chain CHAR(64) NOT NULL
+    simulation TINYINT(1) NULL,
+    carrier_registered TINYINT(1) NULL,
+    session_established TINYINT(1) NULL,
+    media_verified TINYINT(1) NULL,
+    previous_hash CHAR(64) NULL,
+    telemetry_source VARCHAR(64) NULL,
+    sha256_chain CHAR(64) NOT NULL,
+    event_hash CHAR(64) NULL,
+    signature CHAR(64) NULL,
+    signature_status VARCHAR(64) NULL
 ) ENGINE=InnoDB
 """
 
-_COLUMNS = ", ".join(RECORD_FIELDS + ["sha256_chain"])
+_COLUMNS = ", ".join(ALL_RECORD_FIELDS + UNHASHED_FIELDS)
 
 
 def _counter_from_event_id(event_id):
@@ -122,6 +169,7 @@ class PersistentLedger:
             self._ph = "%s"
             self._conn = self._connect_mysql(url)
             self._execute(_MYSQL_DDL)
+            self._migrate_mysql_columns()
         else:
             self.backend = "sqlite"
             self._ph = "?"
@@ -138,6 +186,74 @@ class PersistentLedger:
                 self._conn.execute("PRAGMA journal_mode=WAL")
             self._conn.execute("PRAGMA synchronous=NORMAL")
             self._execute(_SQLITE_DDL)
+            self._migrate_sqlite_columns()
+
+
+    # -- SSE-001 schema migration ------------------------------------------
+    _NEW_COLUMN_TYPES_SQLITE = {
+        "simulation": "INTEGER", "carrier_registered": "INTEGER",
+        "session_established": "INTEGER", "media_verified": "INTEGER",
+        "previous_hash": "TEXT", "telemetry_source": "TEXT",
+        "event_hash": "TEXT", "signature": "TEXT",
+        "signature_status": "TEXT",
+    }
+    _NEW_COLUMN_TYPES_MYSQL = {
+        "simulation": "TINYINT(1) NULL",
+        "carrier_registered": "TINYINT(1) NULL",
+        "session_established": "TINYINT(1) NULL",
+        "media_verified": "TINYINT(1) NULL",
+        "previous_hash": "CHAR(64) NULL",
+        "telemetry_source": "VARCHAR(64) NULL",
+        "event_hash": "CHAR(64) NULL", "signature": "CHAR(64) NULL",
+        "signature_status": "VARCHAR(64) NULL",
+    }
+    _NULLABLE_TELEMETRY = ("latency_ms", "jitter_ms", "packet_loss_pct")
+
+    def _migrate_sqlite_columns(self):
+        """Add SSE-001 columns to a pre-existing DB; relax telemetry
+        NOT NULL (unavailable measurements must store as NULL) via a
+        table rebuild that preserves every existing row and hash."""
+        info = self._rows("PRAGMA table_info(call_events)")
+        columns = {row["name"]: row for row in info}
+        needs_rebuild = any(
+            columns.get(name, {}).get("notnull") for name in self._NULLABLE_TELEMETRY
+        )
+        if needs_rebuild:
+            common = [c for c in (["id"] + ALL_RECORD_FIELDS + UNHASHED_FIELDS)
+                      if c in columns]
+            cols = ", ".join(common)
+            self._execute("ALTER TABLE call_events RENAME TO call_events_legacy")
+            self._execute(_SQLITE_DDL)
+            self._execute(
+                f"INSERT INTO call_events ({cols}) "
+                f"SELECT {cols} FROM call_events_legacy"
+            )
+            self._execute("DROP TABLE call_events_legacy")
+            self._conn.commit()
+            info = self._rows("PRAGMA table_info(call_events)")
+            columns = {row["name"]: row for row in info}
+        for name, decl in self._NEW_COLUMN_TYPES_SQLITE.items():
+            if name not in columns:
+                self._execute(
+                    f"ALTER TABLE call_events ADD COLUMN {name} {decl}")
+        self._conn.commit()
+
+    def _migrate_mysql_columns(self):
+        """MariaDB/MySQL equivalent. UNTESTED against a live server."""
+        rows = self._rows(
+            "SELECT COLUMN_NAME AS name, IS_NULLABLE AS nullable "
+            "FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'call_events'"
+        )
+        columns = {row["name"]: row for row in rows}
+        for name, decl in self._NEW_COLUMN_TYPES_MYSQL.items():
+            if name not in columns:
+                self._execute(
+                    f"ALTER TABLE call_events ADD COLUMN {name} {decl}")
+        for name in self._NULLABLE_TELEMETRY:
+            if columns.get(name, {}).get("nullable") == "NO":
+                self._execute(
+                    f"ALTER TABLE call_events MODIFY {name} DOUBLE NULL")
 
     @staticmethod
     def _connect_mysql(url):
@@ -171,14 +287,18 @@ class PersistentLedger:
     @staticmethod
     def _to_record(row):
         rec = {}
-        for field in RECORD_FIELDS:
-            value = row[field]
+        for field in ALL_RECORD_FIELDS:
+            value = row.get(field)
             if field in _BOOL_FIELDS:
                 value = bool(value)
+            elif field in _NULLABLE_BOOL_FIELDS:
+                value = None if value is None else bool(value)
             elif field in _FLOAT_FIELDS:
-                value = float(value)
+                # Unavailable telemetry stays None; never coerced to 0.
+                value = None if value is None else float(value)
             rec[field] = value
-        rec["sha256_chain"] = row["sha256_chain"]
+        for field in UNHASHED_FIELDS:
+            rec[field] = row.get(field)
         return rec
 
     # -- public API --------------------------------------------------------
@@ -189,12 +309,17 @@ class PersistentLedger:
 
     def append(self, record):
         values = []
-        for field in RECORD_FIELDS:
+        for field in ALL_RECORD_FIELDS:
             value = record.get(field, False if field in _BOOL_FIELDS else None)
             if field in _BOOL_FIELDS:
                 value = 1 if value else 0
+            elif field in _NULLABLE_BOOL_FIELDS and value is not None:
+                value = 1 if value else 0
             values.append(value)
-        values.append(record["sha256_chain"])
+        for field in UNHASHED_FIELDS:
+            # event_hash is the alias of sha256_chain when not set apart.
+            values.append(record.get(field, record.get("sha256_chain")
+                                     if field == "event_hash" else None))
         placeholders = ", ".join([self._ph] * len(values))
         with self._lock:
             cur = self._execute(
@@ -237,11 +362,21 @@ class PersistentLedger:
         prev_hash = "0" * 64
         for idx, row in enumerate(rows, start=1):
             rec = self._to_record(row)
-            payload = {field: rec[field] for field in RECORD_FIELDS}
+            # Legacy rows (pre-SSE-001) have NULL in every new column and
+            # hashed only RECORD_FIELDS; new rows hash ALL_RECORD_FIELDS.
+            is_legacy = all(rec[field] is None for field in NEW_RECORD_FIELDS)
+            payload_fields = RECORD_FIELDS if is_legacy else ALL_RECORD_FIELDS
+            payload = {field: rec[field] for field in payload_fields}
             expected = hashlib.sha256(
                 (json.dumps(payload, sort_keys=True) + prev_hash).encode("utf-8")
             ).hexdigest()
-            if expected != rec["sha256_chain"]:
+            chain_link_ok = (
+                is_legacy or rec["previous_hash"] == prev_hash
+            ) and (
+                rec["event_hash"] is None
+                or rec["event_hash"] == rec["sha256_chain"]
+            )
+            if expected != rec["sha256_chain"] or not chain_link_ok:
                 return {
                     "valid": False,
                     "verified_records": idx - 1,

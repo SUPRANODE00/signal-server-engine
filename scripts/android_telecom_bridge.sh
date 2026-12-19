@@ -77,7 +77,7 @@ read_call_state() {
 
 post_state() {
   local state="$1"
-  local payload="{\"node_id\":\"$NODE_ID\",\"state\":\"$state\",\"latency_ms\":0,\"connection_verified\":true}"
+  local payload="{\"node_id\":\"$NODE_ID\",\"state\":\"$state\",\"connection_verified\":true}"
   if [ "$DRY_RUN" -eq 1 ]; then
     echo "[dry-run] POST $DAEMON_URL$OBSERVE_PATH $payload"
     return 0

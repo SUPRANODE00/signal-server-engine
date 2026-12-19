@@ -1,0 +1,54 @@
+# D3M13N 𖤐 CAPSULECRAFT — daemon + Asterisk compose EXAMPLE (SSE-001)
+# By Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT.
+#
+# Placeholders only (REPLACE_ME). Copy to a host Erik controls, fill real
+# values in a host-only .env / secret store, never in git or chat.
+# Nothing here has been deployed. external_actions_enabled=false: the
+# daemon records/streams and reads ARI status only; it never originates
+# calls. Put a TLS reverse proxy in front of both services in production.
+services:
+  daemon:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    environment:
+      PORT: "8090"
+      CORS_ORIGINS: "https://supranode00.github.io"
+      # Secrets: host environment only, no defaults.
+      DAEMON_ACCESS_TOKEN: "REPLACE_ME"
+      OBSERVE_TOKEN: "REPLACE_ME"
+      EVENT_SIGNING_KEY: "REPLACE_ME"
+      ZENITH01_NODE_TOKEN: "REPLACE_ME"
+      SOLAR02_NODE_TOKEN: "REPLACE_ME"
+      # Read-only ARI status check against the asterisk service.
+      ARI_BASE_URL: "http://asterisk:8088/ari"
+      ARI_USERNAME: "REPLACE_ME"
+      ARI_PASSWORD: "REPLACE_ME"
+      ARI_TRUNK_ENDPOINT: "REPLACE_ME"
+      LEDGER_DB_PATH: "logs/capsulecraft_ledger.db"
+      LEDGER_PATH: "logs/activeline_ledger.jsonl"
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - daemon-logs:/app/logs
+    depends_on:
+      - asterisk
+    restart: unless-stopped
+
+  asterisk:
+    # Pin a maintained Asterisk image/tag at provisioning time; verify
+    # the image source before use. Config examples: integrations/asterisk/
+    image: "REPLACE_ME_ASTERISK_IMAGE:REPLACE_ME_TAG"
+    ports:
+      - "5060:5060/udp"
+      - "5061:5061/tcp"
+      - "127.0.0.1:8088:8088/tcp"
+      # RTP media range; align with rtp.conf on the PBX host.
+      - "10000-10100:10000-10100/udp"
+    volumes:
+      - ./asterisk/pjsip.conf.example:/etc/asterisk/pjsip.conf.example:ro
+      - ./asterisk/ari.conf.example:/etc/asterisk/ari.conf.example:ro
+    restart: unless-stopped
+
+volumes:
+  daemon-logs:

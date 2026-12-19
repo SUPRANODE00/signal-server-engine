@@ -1,0 +1,59 @@
+; D3M13N 𖤐 CAPSULECRAFT — Asterisk pjsip trunk example (SSE-001 Phase C)
+; By Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT.
+;
+; PLACEHOLDERS ONLY (REPLACE_ME). Copy to the PBX host and fill real
+; values ON THAT HOST ONLY. Never commit real carrier credentials to
+; git and never paste them into chat. Rotate anything ever exposed.
+; external_actions_enabled=false: the daemon never originates calls;
+; this config only lets Asterisk register to Erik's authorized trunk.
+
+[transport-udp]
+type=transport
+protocol=udp
+bind=0.0.0.0
+
+; Prefer TLS/SRTP where the carrier supports it; confirm at signup.
+; [transport-tls]
+; type=transport
+; protocol=tls
+; bind=0.0.0.0:5061
+; cert_file=REPLACE_ME_CERT_PATH
+; priv_key_file=REPLACE_ME_KEY_PATH
+
+[REPLACE_ME_TRUNK_ENDPOINT]
+type=endpoint
+transport=transport-udp
+context=REPLACE_ME_INBOUND_CONTEXT
+disallow=all
+allow=ulaw
+; allow=opus
+outbound_auth=REPLACE_ME_TRUNK_AUTH
+aors=REPLACE_ME_TRUNK_AOR
+from_user=REPLACE_ME_SIP_USERNAME
+from_domain=REPLACE_ME_CARRIER_SIP_DOMAIN
+; media_encryption=sdes   ; enable with TLS transport if carrier supports SRTP
+
+[REPLACE_ME_TRUNK_AUTH]
+type=auth
+auth_type=userpass
+username=REPLACE_ME_SIP_USERNAME
+password=REPLACE_ME_SIP_PASSWORD
+
+[REPLACE_ME_TRUNK_AOR]
+type=aor
+contact=sip:REPLACE_ME_CARRIER_SIP_DOMAIN
+
+[REPLACE_ME_TRUNK_REGISTRATION]
+type=registration
+transport=transport-udp
+outbound_auth=REPLACE_ME_TRUNK_AUTH
+server_uri=sip:REPLACE_ME_CARRIER_SIP_DOMAIN
+client_uri=sip:REPLACE_ME_SIP_USERNAME@REPLACE_ME_CARRIER_SIP_DOMAIN
+retry_interval=60
+
+; Identify inbound carrier traffic by source; tighten to the carrier's
+; published signaling addresses at provisioning time.
+[REPLACE_ME_TRUNK_IDENTIFY]
+type=identify
+endpoint=REPLACE_ME_TRUNK_ENDPOINT
+match=REPLACE_ME_CARRIER_SIGNALING_HOST

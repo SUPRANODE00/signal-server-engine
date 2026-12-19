@@ -9,6 +9,25 @@ services:
         value: https://supranode00.github.io
       - key: OBSERVE_TOKEN
         generateValue: true
+      # SSE-001 activation secrets: generated / dashboard-set only,
+      # never values in git. ARI_* stay unset until Phase C provisioning
+      # (authorized PBX); unset = carrier NOT_CONFIGURED, fail-closed.
+      - key: DAEMON_ACCESS_TOKEN
+        generateValue: true
+      - key: EVENT_SIGNING_KEY
+        generateValue: true
+      - key: ZENITH01_NODE_TOKEN
+        generateValue: true
+      - key: SOLAR02_NODE_TOKEN
+        generateValue: true
+      - key: ARI_BASE_URL
+        sync: false
+      - key: ARI_USERNAME
+        sync: false
+      - key: ARI_PASSWORD
+        sync: false
+      - key: ARI_TRUNK_ENDPOINT
+        sync: false
       # SQLite ledger path. NOTE: the free plan filesystem is ephemeral,
       # so the ledger resets on redeploy/restart unless a persistent disk
       # is attached and LEDGER_DB_PATH points at its mount path, or

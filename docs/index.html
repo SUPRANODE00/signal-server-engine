@@ -29,6 +29,13 @@
   th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);white-space:nowrap}
   th{color:var(--muted)}
   .note{font-size:12px;color:var(--muted)}
+  .safeguard-banner.mode-production{background:rgba(0,230,118,.12);border-color:var(--green);color:var(--green)}
+  .safeguard-banner.mode-cloud{background:rgba(0,240,255,.10);border-color:var(--cyan);color:var(--cyan)}
+  .checklist{list-style:none;margin:0;padding:0;font-size:12px}
+  .checklist li{padding:4px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
+  .pass{color:var(--green);font-weight:bold}
+  .pending{color:var(--amber);font-weight:bold}
+  a.activation-link{color:var(--cyan)}
 </style>
 </head>
 <body>
@@ -38,7 +45,7 @@
 </div>
 
 <div class="safeguard-banner">
-  <span id="safeguard-text">[SAFEGUARD ACTIVE] SOURCE: SIMULATION_ENGINE // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK)</span>
+  <span id="safeguard-text">[SAFEGUARD ACTIVE] MODE: SIMULATION // SOURCE: SIMULATION_ENGINE // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK)</span>
   <span id="utc-clock">--:--:--.---Z</span>
 </div>
 
@@ -48,16 +55,18 @@
   <a href="governance.html" style="display:inline-block;background:#16060a;color:#ff8896;border:1px solid #ff2233;padding:10px 16px;font-weight:bold;text-decoration:none;letter-spacing:1px">𖤐 GOVERNANCE →</a>
   <a href="front-face.html" style="display:inline-block;background:#16060a;color:#ffcc33;border:1px solid #ffaa00;padding:10px 16px;font-weight:bold;text-decoration:none;letter-spacing:1px">⚡ FRONT FACE — LIGHT CIRCUITRY →</a>
   <a href="intrinsic-regulators.html" style="display:inline-block;background:#16060a;color:#7dff9a;border:1px solid #2a7a3a;padding:10px 16px;font-weight:bold;text-decoration:none;letter-spacing:1px">◉ INTRINSIC REGULATORS — ESSENTIAL MAPPING →</a>
+  <a href="activation.html" style="display:inline-block;background:#0a1416;color:#00f0ff;border:1px solid #00f0ff;padding:10px 16px;font-weight:bold;text-decoration:none;letter-spacing:1px">⬢ SSE-001 ACTIVATION TRAINING →</a>
 </div>
 
 <div class="uplink-bar">
   <span style="font-size:12px;color:var(--muted)">CLOUD DAEMON WS URL:</span>
-  <input id="ws-url" type="text" placeholder="wss://your-daemon.example.com/ws/telemetry" aria-label="Cloud daemon WebSocket URL">
+  <input id="ws-url" type="text" placeholder="wss://your-daemon.example.com/ws/telemetry (EXAMPLE ONLY — not a production endpoint)" aria-label="Cloud daemon WebSocket URL">
+  <input id="daemon-token" type="password" placeholder="Daemon access token (memory only, never stored)" aria-label="Daemon access token" autocomplete="off" style="min-width:220px;flex:0 1 280px">
   <button id="btn-connect" type="button">Connect Daemon</button>
-  <button id="btn-sim" type="button">Browser Sim Mode</button>
-  <button id="btn-pause" type="button">Pause</button>
+  <button id="btn-sim" type="button">Browser Sim Mode (Test Only)</button>
+  <button id="btn-pause" type="button">Pause Display</button>
 </div>
-<p class="note">Standalone on GitHub Pages: the browser engine below is SIMULATED. A cloud daemon is optional and only streams what it records; simulated events are never carrier-verified. Paste an https:// daemon address and it is converted to wss://…/ws/telemetry.</p>
+<p class="note">Standalone on GitHub Pages: the browser engine below is SIMULATED (explicit test mode). Connecting a daemon authenticates with a single-use ticket fetched using the token above (held in memory only, never localStorage); a daemon connection alone is CLOUD_CONNECTED with CONNECTION_VERIFIED: FALSE until the server proves carrier registration + session + media. Pause pauses display updates only, never actual calls. Paste an https:// daemon address and it is converted to wss://…/ws/telemetry. The placeholder address is an example only, not production.</p>
 
 <div class="grid">
   <div class="card">
@@ -73,10 +82,24 @@
 </div>
 
 <div class="metrics-row">
-  <div class="card"><h3>Monotonic Duration</h3><div class="metric-val" id="m-dur">0.000 s</div></div>
-  <div class="card"><h3>Signaling Latency</h3><div class="metric-val" id="m-lat">0.00 ms</div></div>
-  <div class="card"><h3>Jitter</h3><div class="metric-val" id="m-jit">0.00 ms</div></div>
-  <div class="card"><h3>Packet Loss</h3><div class="metric-val" id="m-loss">0.0 %</div></div>
+  <div class="card"><h3>Monotonic Duration</h3><div class="metric-val" id="m-dur">UNAVAILABLE</div></div>
+  <div class="card"><h3>Signaling Latency</h3><div class="metric-val" id="m-lat">UNAVAILABLE</div></div>
+  <div class="card"><h3>Jitter</h3><div class="metric-val" id="m-jit">UNAVAILABLE</div></div>
+  <div class="card"><h3>Packet Loss</h3><div class="metric-val" id="m-loss">UNAVAILABLE</div></div>
+</div>
+<p class="note">Telemetry source: <span id="telemetry-source">SIMULATED</span> // WS round-trip (measured): <span id="ws-rtt">UNAVAILABLE</span>. Unavailable measurements show UNAVAILABLE, never 0.</p>
+
+<div class="card" style="margin-bottom:16px">
+  <h3>SSE-001 Activation Status (server-sourced) — <a class="activation-link" href="activation.html">training module →</a></h3>
+  <p class="note" id="activation-summary">MODE: SIMULATION // CARRIER: NOT CONNECTED // CONNECTION_VERIFIED: FALSE</p>
+  <div class="grid" style="margin-bottom:0">
+    <div>
+      <p class="note">Carrier: <span id="act-carrier">NOT_CONFIGURED</span><br>
+      Session: <span id="act-session">NOT ESTABLISHED</span> // Media: <span id="act-media">NOT VERIFIED</span><br>
+      ZENITH-01: <span id="act-zenith">OFFLINE</span> // SOLAR-02: <span id="act-solar">OFFLINE</span></p>
+    </div>
+    <ul class="checklist" id="activation-checklist"></ul>
+  </div>
 </div>
 
 <div class="card">
@@ -93,13 +116,34 @@
 <script>
 "use strict";
 const records = [];
-let ws = null, simTimer = null, counter = 0, paused = false;
+let ws = null, simTimer = null, pingTimer = null, counter = 0, paused = false;
 let prevHash = "0".repeat(64);
 let sessionId = "SESSION-" + Math.random().toString(16).slice(2, 8).toUpperCase();
 let activeStartMono = null;
+// SSE-001 three operating modes. The frontend NEVER declares PRODUCTION
+// itself: currentMode only becomes PRODUCTION when a server
+// activation_status payload proves daemon + carrier + session + media
+// with simulation=false (see applyActivationStatus).
+let currentMode = "SIMULATION";
 const FLOW = [["DIALING",1500],["RINGING",2000],["CONNECTING",1000],["ACTIVE",6000],["HOLD",2500],["ACTIVE",4000],["DISCONNECTED",1000],["IDLE",2000]];
 let flowIdx = 0;
 const $ = id => document.getElementById(id);
+const CHECKLIST_LABELS = {
+  cloud_daemon_running: "Cloud daemon running",
+  ws_auth_configured: "WebSocket authentication configured",
+  carrier_provisioned: "Carrier infrastructure provisioned",
+  sip_registered: "SIP registration successful",
+  zenith_authenticated: "ZENITH-01 authenticates independently",
+  solar_authenticated: "SOLAR-02 authenticates independently",
+  real_signaling_events: "Real signaling events received",
+  test_session_established: "Test session established",
+  media_verified: "Media connectivity verified",
+  telemetry_measured: "Telemetry from actual measurements",
+  ledger_server_side: "Event ledger generated server-side",
+  signatures_verifiable: "Digital signatures verifiable",
+  simulation_cannot_impersonate_production: "Simulation cannot impersonate production",
+  disconnect_changes_state: "Disconnecting infrastructure changes state"
+};
 
 setInterval(() => { $("utc-clock").textContent = new Date().toISOString(); }, 50);
 
@@ -110,30 +154,116 @@ async function sha256Hex(str) {
 
 function cell(text) { const td = document.createElement("td"); td.textContent = String(text ?? ""); return td; }
 
+// Unavailable telemetry is UNAVAILABLE, never 0.00 (SSE-001 Module 04).
+function fmtMetric(value, digits, unit) {
+  if (value === null || value === undefined || value === "" || Number.isNaN(Number(value))) return "UNAVAILABLE";
+  return Number(value).toFixed(digits) + " " + unit;
+}
+
+function setModeBanner(mode, detail) {
+  currentMode = mode;
+  const banner = document.querySelector(".safeguard-banner");
+  banner.classList.toggle("mode-production", mode === "PRODUCTION");
+  banner.classList.toggle("mode-cloud", mode === "CLOUD_CONNECTED");
+  $("mode-indicator").textContent = "MODE: " + mode;
+  if (mode === "PRODUCTION") {
+    $("safeguard-text").textContent = "[PRODUCTION] DAEMON: AUTHENTICATED // CARRIER: REGISTERED // SESSION: ESTABLISHED // MEDIA: VERIFIED // SIMULATION: FALSE // CONNECTION_VERIFIED: TRUE";
+  } else if (mode === "CLOUD_CONNECTED") {
+    $("safeguard-text").textContent = "[CLOUD_CONNECTED] DAEMON: AUTHENTICATED // CARRIER: NOT VERIFIED // CONNECTION_VERIFIED: FALSE";
+  } else {
+    $("safeguard-text").textContent = "[SAFEGUARD ACTIVE] MODE: SIMULATION // " + (detail || "SOURCE: SIMULATION_ENGINE") + " // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK)";
+  }
+  $("activation-summary").textContent =
+    "MODE: " + mode + " // CONNECTION_VERIFIED: " + (mode === "PRODUCTION" ? "TRUE" : "FALSE");
+}
+
+function renderChecklist(checklist) {
+  const list = $("activation-checklist");
+  list.replaceChildren(...Object.entries(CHECKLIST_LABELS).map(([key, label]) => {
+    const li = document.createElement("li");
+    const name = document.createElement("span"); name.textContent = label;
+    const state = document.createElement("span");
+    const pass = checklist && checklist[key] === true;
+    state.textContent = pass ? "PASS" : "PENDING";
+    state.className = pass ? "pass" : "pending";
+    li.append(name, state);
+    return li;
+  }));
+}
+
+// Server activation_status is the only authority for mode changes.
+function applyActivationStatus(payload) {
+  if (!payload || payload.type !== "activation_status") return;
+  const carrier = payload.carrier || {};
+  const productionProven =
+    payload.mode === "PRODUCTION" &&
+    payload.daemon_authenticated === true &&
+    payload.connection_verified === true &&
+    payload.simulation === false &&
+    carrier.registered === true &&
+    carrier.session_established === true &&
+    carrier.media_verified === true;
+  if (productionProven) setModeBanner("PRODUCTION");
+  else if (payload.daemon_authenticated === true) setModeBanner("CLOUD_CONNECTED");
+  else setModeBanner("SIMULATION", "DAEMON NOT AUTHENTICATED");
+  $("act-carrier").textContent =
+    (carrier.source || "NOT_CONFIGURED") + (carrier.registered ? " // REGISTERED" : " // NOT REGISTERED");
+  $("act-session").textContent = carrier.session_established ? "ESTABLISHED" : "NOT ESTABLISHED";
+  $("act-media").textContent = carrier.media_verified ? "VERIFIED" : "NOT VERIFIED";
+  const nodes = payload.nodes || {};
+  for (const [id, el] of [["ZENITH-01", "act-zenith"], ["SOLAR-02", "act-solar"]]) {
+    const node = nodes[id];
+    $(el).textContent = node ? node.state + (node.authenticated ? " (authenticated)" : "") : "OFFLINE";
+  }
+  renderChecklist(payload.checklist || {});
+}
+
 function renderRecord(rec) {
-  if (!rec || typeof rec !== "object" || rec.type === "pong") return;
+  if (!rec || typeof rec !== "object") return;
+  if (rec.type === "activation_status") { applyActivationStatus(rec); return; }
+  if (rec.type === "pong") {
+    if (typeof rec.client_ts === "number") {
+      $("ws-rtt").textContent = Math.max(0, performance.now() - rec.client_ts).toFixed(1) + " ms";
+    }
+    return;
+  }
+  if (paused) return; // Pause is display-only; it never affects calls.
   records.unshift(rec);
   if (records.length > 60) records.pop();
   $("session-id").textContent = rec.session_id || "---";
   if (rec.node_id === "ZENITH-01") $("zenith-state").textContent = rec.state || "IDLE";
   else if (rec.node_id === "SOLAR-02") $("solar-state").textContent = rec.state || "IDLE";
-  const badge = $("verify-badge"), banner = $("safeguard-text");
-  if (rec.connection_verified === true) {
-    badge.textContent = "CARRIER / OS VERIFIED"; badge.className = "badge verified-true";
-    banner.textContent = "[VERIFIED EVENT] SOURCE: " + rec.source + " // CONNECTION_VERIFIED: TRUE";
+  const badge = $("verify-badge");
+  // SSE-001 mandatory negative test (Module 08): a record claiming
+  // connection_verified=true while the server-proven mode is not
+  // PRODUCTION is an UNVERIFIED CLAIM REJECTED. The badge never goes
+  // green and the safeguard banner stays in its non-production state.
+  if (rec.connection_verified === true && currentMode !== "PRODUCTION") {
+    badge.textContent = "UNVERIFIED CLAIM REJECTED";
+    badge.className = "badge verified-false";
+    setModeBanner(currentMode, "UNVERIFIED CLAIM REJECTED // SOURCE: " + (rec.source || "UNKNOWN"));
+  } else if (rec.connection_verified === true && currentMode === "PRODUCTION") {
+    badge.textContent = "CARRIER VERIFIED (PRODUCTION)";
+    badge.className = "badge verified-true";
+  } else if (rec.simulation === true || rec.source === "SIMULATION_ENGINE") {
+    badge.textContent = "SIMULATED ONLY";
+    badge.className = "badge verified-false";
+    if (currentMode === "SIMULATION") setModeBanner("SIMULATION");
   } else {
-    badge.textContent = "SIMULATED ONLY"; badge.className = "badge verified-false";
-    banner.textContent = "[SAFEGUARD ACTIVE] SOURCE: " + (rec.source || "SIMULATION_ENGINE") + " // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK)";
+    badge.textContent = "UNVERIFIED";
+    badge.className = "badge verified-false";
   }
-  $("m-dur").textContent = Number(rec.duration_seconds || 0).toFixed(3) + " s";
-  $("m-lat").textContent = Number(rec.latency_ms || 0).toFixed(2) + " ms";
-  $("m-jit").textContent = Number(rec.jitter_ms || 0).toFixed(2) + " ms";
-  $("m-loss").textContent = Number(rec.packet_loss_pct || 0).toFixed(1) + " %";
+  $("m-dur").textContent = fmtMetric(rec.duration_seconds, 3, "s");
+  $("m-lat").textContent = fmtMetric(rec.latency_ms, 2, "ms");
+  $("m-jit").textContent = fmtMetric(rec.jitter_ms, 2, "ms");
+  $("m-loss").textContent = fmtMetric(rec.packet_loss_pct, 1, "%");
+  $("telemetry-source").textContent = rec.telemetry_source ||
+    (rec.source === "SIMULATION_ENGINE" ? "SIMULATED" : "UNAVAILABLE");
   const body = $("ledger-body");
   body.replaceChildren(...records.slice(0, 15).map(r => {
     const tr = document.createElement("tr");
     tr.append(cell(r.event_id), cell(r.node_id), cell(r.source), cell(r.state),
-              cell(r.timestamp_utc), cell(Number(r.duration_seconds || 0) + "s"),
+              cell(r.timestamp_utc), cell(fmtMetric(r.duration_seconds, 3, "s")),
               cell(String(r.sha256_chain || "").slice(0, 16) + "..."));
     return tr;
   }));
@@ -157,17 +287,26 @@ async function emitLocalEvent(nodeId, rotation, state, latMs) {
     source: "SIMULATION_ENGINE", duration_seconds: elapsed,
     latency_ms: latMs, jitter_ms: Number((latMs * 0.14).toFixed(2)),
     packet_loss_pct: 0.0, connection_verified: false,
-    external_actions_enabled: false
+    external_actions_enabled: false,
+    simulation: true, carrier_registered: false,
+    session_established: false, media_verified: false,
+    previous_hash: prevHash, telemetry_source: "SIMULATED"
   };
   rec.sha256_chain = await sha256Hex(JSON.stringify(rec) + prevHash);
+  rec.event_hash = rec.sha256_chain;
+  rec.signature = null;
+  rec.signature_status = "UNSIGNED_BROWSER_SIMULATION";
   prevHash = rec.sha256_chain;
   renderRecord(rec);
 }
 
 function startLocalSimulation() {
   if (ws) { ws.close(); ws = null; }
-  clearTimeout(simTimer); paused = false; $("btn-pause").textContent = "Pause";
-  $("mode-indicator").textContent = "MODE: BROWSER AUTONOMOUS ENGINE (GITHUB PAGES)";
+  clearTimeout(simTimer); clearInterval(pingTimer);
+  paused = false; $("btn-pause").textContent = "Pause Display";
+  $("ws-rtt").textContent = "UNAVAILABLE";
+  setModeBanner("SIMULATION");
+  renderChecklist({});
   const step = async () => {
     if (paused) { simTimer = setTimeout(step, 500); return; }
     const [state, holdMs] = FLOW[flowIdx % FLOW.length]; flowIdx++;
@@ -189,18 +328,50 @@ function normalizeWsUrl(raw) {
   return u.toString();
 }
 
-function connectCloudDaemon() {
+async function connectCloudDaemon() {
   let url;
   try { url = normalizeWsUrl($("ws-url").value); } catch { url = null; }
   if (!url) { alert("Enter a valid ws://, wss://, or https:// cloud daemon endpoint."); return; }
   $("ws-url").value = url;
-  clearTimeout(simTimer);
+  clearTimeout(simTimer); clearInterval(pingTimer);
   if (ws) ws.close();
   $("mode-indicator").textContent = "MODE: CONNECTING TO CLOUD DAEMON...";
-  ws = new WebSocket(url);
-  ws.onopen = () => { $("mode-indicator").textContent = "MODE: LIVE CLOUD API DAEMON CONNECTED"; };
+  // Authenticate first: exchange the in-memory token for a single-use
+  // 60s ticket so the token itself never travels in a URL.
+  const wsUrl = new URL(url);
+  const httpBase = (wsUrl.protocol === "wss:" ? "https://" : "http://") + wsUrl.host;
+  const token = $("daemon-token").value; // memory only, never stored
+  try {
+    const resp = await fetch(httpBase + "/api/ws-ticket", {
+      method: "POST",
+      headers: token ? { "Authorization": "Bearer " + token } : {}
+    });
+    if (!resp.ok) throw new Error("ticket request rejected (" + resp.status + ")");
+    const data = await resp.json();
+    if (data.ticket) wsUrl.searchParams.set("ticket", data.ticket);
+  } catch (err) {
+    setModeBanner("SIMULATION", "DAEMON AUTH FAILED");
+    $("mode-indicator").textContent = "MODE: DAEMON AUTH FAILED (CHECK URL / TOKEN / CORS / TLS)";
+    return;
+  }
+  ws = new WebSocket(wsUrl.toString());
+  ws.onopen = () => {
+    // Mode stays SIMULATION until the server activation_status frame
+    // proves daemon authentication (then CLOUD_CONNECTED at best).
+    $("mode-indicator").textContent = "MODE: DAEMON SOCKET OPEN, AWAITING SERVER STATUS...";
+    pingTimer = setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "ping", client_ts: performance.now() }));
+      }
+    }, 5000);
+  };
   ws.onmessage = e => { try { renderRecord(JSON.parse(e.data)); } catch { /* ignore non-JSON frames */ } };
-  ws.onclose = () => { $("mode-indicator").textContent = "MODE: DAEMON DISCONNECTED (BROWSER SIM AVAILABLE)"; };
+  ws.onclose = () => {
+    clearInterval(pingTimer);
+    $("ws-rtt").textContent = "UNAVAILABLE";
+    setModeBanner("SIMULATION", "DAEMON DISCONNECTED");
+    $("mode-indicator").textContent = "MODE: SIMULATION (DAEMON DISCONNECTED, BROWSER SIM AVAILABLE)";
+  };
   ws.onerror = () => { $("mode-indicator").textContent = "MODE: DAEMON CONNECTION ERROR (CHECK URL / CORS / TLS)"; };
 }
 
@@ -218,8 +389,9 @@ $("btn-sim").addEventListener("click", startLocalSimulation);
 $("btn-export").addEventListener("click", exportLedger);
 $("btn-pause").addEventListener("click", () => {
   paused = !paused;
-  $("btn-pause").textContent = paused ? "Resume" : "Pause";
+  $("btn-pause").textContent = paused ? "Resume Display" : "Pause Display";
 });
+renderChecklist({});
 startLocalSimulation();
 </script>
 </body>

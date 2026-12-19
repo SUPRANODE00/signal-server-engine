@@ -22,10 +22,13 @@ and carrier-verified telecom observations.
 - **Simulated vs. verified separation:** every `SIMULATION_ENGINE` event
   enforces `"connection_verified": false`. Simulated material is labelled
   SIMULATED in the UI and is never presented as a live carrier connection.
-- **No self-asserted verification:** `POST /api/observe` only records
-  `connection_verified: true` when the request carries the server-side
-  `OBSERVE_TOKEN` in the `X-Observe-Token` header. Without it, observed
-  events are recorded as `ANDROID_TELECOM_OBSERVER_UNVERIFIED`.
+- **No self-asserted verification (SSE-001):** the `OBSERVE_TOKEN`
+  authenticates the observer only. `POST /api/observe` records
+  `connection_verified: true` only when the token is correct **and** the
+  carrier adapter independently confirms registration + established
+  session + verified media in an ACTIVE/ANSWERED/HOLD state. Token alone
+  never verifies; without it, observed events are recorded as
+  `ANDROID_TELECOM_OBSERVER_UNVERIFIED`.
 - **`external_actions_enabled: false`** on every record: this system
   records and streams events only. It places no calls and contacts no
   carrier.
@@ -37,6 +40,102 @@ and carrier-verified telecom observations.
   its counter and previous hash from storage on startup.
   `GET /api/verify-chain` recomputes the full SHA-256 chain as an audit.
 
+## SSE-001 real-world activation (Phase A+B done in code, Phase C pending)
+
+Module **SSE-001 v1.0** converts simulated signaling into independently
+verifiable real-world signaling. **Phase A** (repository conversion:
+dual-mode SIMULATION / PRODUCTION architecture, interface preserved) and
+**Phase B** (cloud-daemon code: authenticated WebSocket tickets, node
+registry, server-side signed ledger, activation status) are complete in
+code. **Phase C** (real communications) is pending Erik provisioning an
+authorized SIP trunk/PBX + cloud host and entering env secrets in the
+host only. Nothing has been deployed, contacted, signed up for, or
+purchased by this build, and `external_actions_enabled=false` throughout:
+the daemon never originates calls; the Asterisk ARI adapter is read-only
+status checking (GET only, UNVERIFIED against a live Asterisk).
+
+Three operating modes, derived server-side (`api/activation.py`):
+
+| Mode | Meaning | CONNECTION_VERIFIED |
+|---|---|---|
+| `SIMULATION` | Browser test mode / unauthenticated; no carrier | false |
+| `CLOUD_CONNECTED` | Daemon authenticated; carrier NOT VERIFIED | false |
+| `PRODUCTION` | Daemon authenticated + carrier registered + session established + media verified + simulation false | true (only here) |
+
+A connected WebSocket without a carrier is at most `CLOUD_CONNECTED`.
+A record claiming `connection_verified: true` outside PRODUCTION is
+rejected server-side and rendered **UNVERIFIED CLAIM REJECTED** by the
+dashboard (SSE-001 mandatory negative test). Unavailable telemetry is
+`null` / UNAVAILABLE, never 0 and never derived outside labelled
+simulation. Training page: `docs/activation.html` (linked from the
+dashboard); placeholder PBX examples: `integrations/asterisk/` and
+`integrations/docker-compose.example.yml`.
+
+Honest status — what is real vs simulated vs unavailable:
+
+| Capability | Status |
+|---|---|
+| Browser dashboard simulation (ZENITH-01/SOLAR-02) | SIMULATED, labelled test mode |
+| Daemon auth (WS ticket/header), node registry, mode derivation | Real code, tested; needs deployed host + tokens |
+| Hash-chained ledger + HMAC signing | Real code, tested; signing needs `EVENT_SIGNING_KEY` |
+| Carrier registration/session/media checks | Read-only ARI adapter code, mocked tests only; UNVERIFIED live, carrier NOT_PROVISIONED |
+| SIP trunk / DID / E911 | NOT_CONTACTED — Erik signs up (see contact points below) |
+| Cloud daemon host | NOT_CONTACTED — `render.yaml` / `fly.toml` ready |
+| Test call / media verification | UNAVAILABLE until Phase C provisioning |
+| Call origination | Does not exist by design |
+
+Exact remaining Erik steps: (1) choose a carrier from the contact
+points below and sign up himself (DID + E911 + spending limits);
+(2) stand up Asterisk on a host he controls using
+`integrations/asterisk/` placeholders, trunk credentials entered on
+that host only, read-only ARI user; (3) deploy the daemon
+(Render/Fly/compose) and set env secrets in the host only;
+(4) set node tokens and heartbeat ZENITH-01/SOLAR-02;
+(5) run the authorized test call to a number he owns and verify
+REGISTERED → session → media → DISCONNECTED via
+`GET /api/activation/status`; (6) repeat after restart.
+
+### Enabling service contact points
+
+The essential services that empower accomplishing the objectives.
+Machine-readable registry: `registry/service-contact-points.json`
+(loader/validator `api/service_contact_points.py`, served read-only at
+`GET /api/service-contact-points`). **No provider has been contacted,
+no account created, and no money spent.** Erik signs up himself in each
+provider portal; secrets go in the host environment only, never chat
+or git. Pricing snapshots checked 2026-12-19 — verify at signup,
+taxes/fees extra; entries marked RECHECK/UNVERIFIED were not fully
+confirmed on an official pricing page.
+
+| Contact point | Enables | Pricing snapshot (USD) | Status |
+|---|---|---|---|
+| [Telnyx Elastic SIP Trunking](https://telnyx.com/pricing/elastic-sip) | Authorized SIP trunk + DID for Asterisk registration | US outbound from $0.005/min; inbound local from $0.0032/min; numbers from $1.00/mo; emergency calling $1.50/mo/number; self-serve | NOT_CONTACTED |
+| [SignalWire](https://signalwire.com/pricing/rates) | Alternative carrier + WebRTC path (FreeSWITCH heritage) | SIP/WebRTC leg $0.0030/min; PSTN local in $0.0066 / out $0.0080 per min; local number $0.50/mo; E911 $0.75/mo | NOT_CONTACTED |
+| [VoIP.ms](https://voip.ms/pricing) | Budget prepaid Asterisk-friendly trunk/DID | DIDs from $1.10/mo (+$0.40 setup); outbound from $0.005/min; inbound $0.009/min; E911 $1.50/mo/DID; $15 minimum deposit reported | NOT_CONTACTED |
+| [Twilio Elastic SIP Trunking](https://www.twilio.com/en-us/sip-trunking/pricing/us) | Alternative authorized trunk/DID | US termination (48 states) $0.0100/min; origination/number UNVERIFIED_RECHECK_AT_SIGNUP | NOT_CONTACTED |
+| [Asterisk PBX + ARI](https://docs.asterisk.org/Configuration/Interfaces/Asterisk-REST-Interface-ARI/Getting-Started-with-ARI/) | PBX/SIP control; read-only ARI fills `ARI_BASE_URL`/`ARI_USERNAME`/`ARI_PASSWORD`/`ARI_TRUNK_ENDPOINT` | Open source, self-hosted ($0 software) | NOT_PROVISIONED |
+| [FreeSWITCH](https://developer.signalwire.com/freeswitch/) | Alternative PBX/media server | Open source, self-hosted | NOT_PROVISIONED |
+| [WebRTC](https://webrtc.org/getting-started/overview) | Browser media; STUN free/public, TURN self-hosted (coturn) or provider-supplied, no TURN credentials yet | Open standard | NOT_PROVISIONED |
+| Render (`render.yaml` in repo) | Cloud daemon host (HTTPS/WSS + env secrets) | Free tier spins down; cheapest always-on ~$7/mo, RECHECK_AT_SIGNUP | NOT_CONTACTED |
+| Fly.io (`fly.toml` in repo) | Alternative cloud daemon host | Usage-based; small machine ~$3.69/mo reported, RECHECK_AT_SIGNUP | NOT_CONTACTED |
+| IONOS (existing HoustonSatanicCouncil.com) | PHP MariaDB bridge only — shared hosting cannot run the daemon or Asterisk | Existing account, payment/cancellation pending Erik | EXISTING_ACCOUNT_PAYMENT_PENDING |
+
+Cheapest viable path to first verified test (estimate): prepaid/
+self-serve carrier + 1 local DID + E911 + free/starter daemon host +
+self-hosted Asterisk = carrier fixed $1.25–$3.00 first month + ~$0.50
+test minutes + host $0–~$7/mo + $0 Asterisk software ≈
+**$1.75–$10.50 estimated first month**, verify at signup, taxes/fees
+extra; prepaid deposits (cash outlay/credit) excluded.
+
+Signup checklist — exact items to request/configure at the provider:
+SIP registration credentials vs IP authentication (choose per PBX IP
+stability); TLS/SRTP enabled where supported; one local DID assigned;
+E911 service address registered for the DID in the portal; outbound
+caller ID = DID and STIR/SHAKEN attestation level confirmed; spending
+limits and usage alerts set before any test; test destination = a
+number Erik owns; carrier credentials only in the PBX host config,
+daemon secrets only in the daemon host environment.
+
 ## Cloud daemon endpoints
 
 | Route | Purpose |
@@ -45,9 +144,15 @@ and carrier-verified telecom observations.
 | `GET /api/ledger?limit=25` | Recent SHA-256 chained event records (limit 1–100) |
 | `GET /api/verify-chain` | Recompute the full chain: `valid`, `verified_records`, `tip_hash` (or the broken event) |
 | `POST /api/observe` | Ingest a locally observed Android Telecom / TelephonyManager state |
-| `WS /ws/telemetry` | Real-time event stream for the GitHub Pages dashboard |
+| `GET /api/activation/status` | SSE-001 mode, carrier/nodes, §11 checklist (daemon token for authenticated view) |
+| `POST /api/ws-ticket` | Single-use 60s WebSocket ticket (daemon token required when configured) |
+| `POST /api/nodes/{node_id}/heartbeat` | Authenticated ZENITH-01/SOLAR-02 heartbeat (`X-Node-Token`); ACTIVE without carrier session → 409 |
+| `GET /api/service-contact-points` | Enabling service contact points registry + summary + cheapest-path estimate (read-only) |
+| `WS /ws/telemetry` | Real-time event stream; `activation_status` frame first; ticket/header auth when a token is configured |
 
-Call states: `IDLE DIALING RINGING CONNECTING ACTIVE HOLD DISCONNECTED FAILED`.
+Call states (aligned with `api/activation.py` NodeState): `OFFLINE
+CONNECTING REGISTERED IDLE DIALING RINGING ANSWERED ACTIVE HOLD
+DISCONNECTED FAILED REJECTED UNAUTHORIZED TIMEOUT`.
 
 ## Run the daemon locally
 
@@ -63,12 +168,22 @@ Environment variables:
 - `PORT` — listen port (default `8090`; Render/Fly inject their own).
 - `CORS_ORIGINS` — comma-separated allowed origins
   (default `https://supranode00.github.io` plus localhost).
-- `OBSERVE_TOKEN` — secret required before any observed event can be
-  recorded as verified (`CAPSULECRAFT_INGEST_TOKEN` is accepted as an
-  alias; headers `X-Observe-Token` or `X-Capsulecraft-Token`). There is
-  no default token. Set it in your host's secret store, never in git.
-  A missing/wrong token does not reject the event — it is recorded
-  UNVERIFIED.
+- `OBSERVE_TOKEN` — authenticates the observer (`CAPSULECRAFT_INGEST_TOKEN`
+  alias; headers `X-Observe-Token` or `X-Capsulecraft-Token`). SSE-001:
+  token alone never verifies a connection (carrier + session + media
+  must also confirm). No default token; host secret store only, never
+  git. A missing/wrong token does not reject the event — UNVERIFIED.
+- `DAEMON_ACCESS_TOKEN` — daemon auth for WS tickets/activation status
+  (falls back to `OBSERVE_TOKEN`). Unset with no observe token: WS
+  serves local simulation only, mode can never be PRODUCTION.
+- `EVENT_SIGNING_KEY` — HMAC-SHA256 event signing key; unset = records
+  explicitly `UNSIGNED_NO_KEY`.
+- `ZENITH01_NODE_TOKEN` / `SOLAR02_NODE_TOKEN` — per-node heartbeat
+  tokens; unset = that node's heartbeats are UNAUTHORIZED.
+- `ARI_BASE_URL` / `ARI_USERNAME` / `ARI_PASSWORD` /
+  `ARI_TRUNK_ENDPOINT` — read-only Asterisk ARI status adapter (Phase
+  C). Unset = carrier NOT_CONFIGURED, fail-closed. GET checks only;
+  never originates calls.
 - `LEDGER_PATH` — JSONL mirror path (default `logs/activeline_ledger.jsonl`).
 - `LEDGER_DB_PATH` — SQLite ledger path
   (default `logs/capsulecraft_ledger.db`).
@@ -136,7 +251,11 @@ It serves the same ledger contract (`?action=health`, `?action=ledger`,
 `?action=verify-chain`, `POST ?action=observe`) with the same
 safeguards: verified only with the server-side observe token, simulated
 never verified, `external_actions_enabled: false`, and a hash chain
-byte-compatible with the Python daemon. Requires PHP 8+ with PDO MySQL.
+byte-compatible with the Python daemon's legacy record format. Note:
+the PHP bridge predates SSE-001 — it has no carrier adapter, node
+registry, or activation modes, so treat its records as observer reports,
+not carrier-verified production events; the Python daemon is the
+SSE-001 reference implementation. Requires PHP 8+ with PDO MySQL.
 Note: bridge records stamp `monotonic_sec` with server epoch seconds
 (wall clock, rounded to 4 decimals), unlike the daemon's
 process-monotonic clock.
@@ -330,6 +449,8 @@ Atlantis surfacing). Symbolic/simulation only; no real RF/OTA emission.
 
 ## Tests
 
+107 tests (61 pre-SSE-001 + 46 SSE-001 activation/contact-points):
+
 ```bash
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
@@ -339,9 +460,15 @@ python -m unittest discover -s tests -v
 
 ```
 api/daemon_server.py            FastAPI + WebSocket + REST daemon
+api/activation.py               SSE-001 modes/states/signing/carrier adapter/node registry
+api/service_contact_points.py   Enabling service contact points loader/validator
+registry/service-contact-points.json  Carrier/PBX/host contact registry (NOT_CONTACTED)
+integrations/asterisk/          Placeholder pjsip/ari examples + Phase C procedure
+integrations/docker-compose.example.yml  Daemon + Asterisk compose example
 api/storage_ledger.py           Persistent SQLite/MariaDB hash-chained ledger
 api/dialect_compiler.py         Symbolic -> dialect/IR/binary/unicode compiler
 docs/index.html                 GitHub Pages dashboard (standalone sim + uplink)
+docs/activation.html            SSE-001 activation training + contact points
 docs/tower.html                 Black Tower Three.js 3D-4D mirror-tunnel page
 docs/gallery.html               Auto-transition artwork gallery
 docs/governance.html            Governance / trademark / endpoint registry
@@ -362,6 +489,7 @@ ionos_web/ionos_api_bridge.php      IONOS PHP MariaDB bridge (PDO)
 ionos_web/bridge_config.example.php Placeholder config template
 .env.example                    Placeholder local daemon env template
 tests/test_daemon.py
+tests/test_activation.py
 tests/test_storage_ledger.py
 tests/test_php_bridge_encoding.py
 ```

@@ -34,7 +34,12 @@ class EngineTests(unittest.TestCase):
     def test_hash_chain_links(self):
         r1 = self.engine.emit_event("ZENITH-01", "CW_ORIGIN", "DIALING")
         r2 = self.engine.emit_event("SOLAR-02", "CCW_RECIPROCAL", "RINGING")
-        payload = {k: v for k, v in r2.items() if k != "sha256_chain"}
+        # SSE-001: hashed payload excludes sha256_chain/event_hash/
+        # signature/signature_status; previous_hash is inside the payload.
+        unhashed = {"sha256_chain", "event_hash", "signature", "signature_status"}
+        payload = {k: v for k, v in r2.items() if k not in unhashed}
+        self.assertEqual(r2["previous_hash"], r1["sha256_chain"])
+        self.assertEqual(r2["event_hash"], r2["sha256_chain"])
         expected = hashlib.sha256(
             (json.dumps(payload, sort_keys=True) + r1["sha256_chain"]).encode()
         ).hexdigest()
@@ -101,11 +106,17 @@ class ObserveTokenTests(unittest.TestCase):
         self.assertFalse(rec["connection_verified"])
         self.assertEqual(rec["source"], "ANDROID_TELECOM_OBSERVER_UNVERIFIED")
 
-    def test_correct_token_verifies_via_either_header_and_alias_env(self):
+    def test_correct_token_alone_no_longer_verifies_sse001(self):
+        # SSE-001: the observe token authenticates the observer only.
+        # Without a carrier adapter confirming registration + session +
+        # media, even a correct token (either header, alias env) must
+        # NOT record connection_verified=True.
         os.environ["CAPSULECRAFT_INGEST_TOKEN"] = "server-secret"
         rec = self._observe(x_capsulecraft_token="server-secret")
-        self.assertTrue(rec["connection_verified"])
+        self.assertFalse(rec["connection_verified"])
         self.assertEqual(rec["source"], "ANDROID_TELECOM_OBSERVER")
+        self.assertFalse(rec["carrier_registered"])
+        self.assertFalse(rec["simulation"])
         self.assertFalse(rec["external_actions_enabled"])
 
 

@@ -20,5 +20,5 @@ esac
 curl -sS -X POST "${DAEMON_URL%/}/api/observe" \
   -H 'Content-Type: application/json' \
   ${OBSERVE_TOKEN:+-H "X-Observe-Token: $OBSERVE_TOKEN"} \
-  -d "{\"node_id\":\"ANDROID-EDGE-01\",\"state\":\"$STATE\",\"latency_ms\":0,\"connection_verified\":true}"
+  -d "{\"node_id\":\"ANDROID-EDGE-01\",\"state\":\"$STATE\",\"connection_verified\":true}"
 echo

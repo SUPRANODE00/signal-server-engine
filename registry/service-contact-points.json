@@ -1,0 +1,299 @@
+{
+  "as_of": "2026-12-19",
+  "attribution": "Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT",
+  "cheapest_viable_path": {
+    "component_notes": {
+      "asterisk_self_hosted": "Open-source PBX on hardware/VPS Erik already controls; a separate VPS, if needed, is extra.",
+      "carrier_fixed_first_month_high": "VoIP.ms snapshot first month: DID $1.10/mo + $0.40 setup + E911 $1.50/mo. Telnyx snapshot is $1.00 + $1.50 = $2.50.",
+      "carrier_fixed_first_month_low": "SignalWire snapshot: local number $0.50/mo + E911 $0.75/mo.",
+      "daemon_host_monthly_high": "Cheapest always-on starter host snapshot (~$7/mo, RECHECK_AT_SIGNUP).",
+      "daemon_host_monthly_low": "Free web-service tier (spins down when idle; fine for first tests, not always-on).",
+      "prepaid_deposit_note": "Some prepaid carriers require a minimum deposit (VoIP.ms $15 reported). A deposit is cash outlay/credit, not consumed cost, so it is excluded from the estimate totals.",
+      "test_minutes_allowance": "Rough allowance for short authorized test calls at snapshot per-minute rates; actual usage billed per minute."
+    },
+    "components_usd": {
+      "asterisk_self_hosted": 0.0,
+      "carrier_fixed_first_month_high": 3.0,
+      "carrier_fixed_first_month_low": 1.25,
+      "daemon_host_monthly_high": 7.0,
+      "daemon_host_monthly_low": 0.0,
+      "test_minutes_allowance": 0.5
+    },
+    "description": "Prepaid/self-serve carrier + 1 local DID + E911 + free or starter daemon host + self-hosted Asterisk. Estimate only, computed from the snapshots in this registry; verify at signup, taxes/fees extra."
+  },
+  "entries": [
+    {
+      "category": "carrier_sip_trunk",
+      "contact_route": "Self-serve signup in the Telnyx portal (Mission Control), then Elastic SIP Trunking configuration; support/docs via the portal. No outreach has been made.",
+      "enables": "SSE-001 Stage 4-5 + Module 02: authorized SIP trunk and DID for Asterisk pjsip registration; unlocks REGISTERED, then session/media verification with a test call to a number Erik owns.",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "telnyx-elastic-sip",
+      "notes": "Trunk credentials (SIP registration username/password or IP authentication) are entered by Erik into the Asterisk pjsip configuration on his PBX host only — never chat/git. The daemon itself never originates calls.",
+      "official_url": "https://telnyx.com/pricing/elastic-sip",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "emergency_calling_per_number_month": 1.5,
+        "inbound_local_per_min_from": 0.0032,
+        "inbound_toll_free_per_min_from": 0.015,
+        "number_per_month_from": 1.0,
+        "source_note": "Official Telnyx Elastic SIP pricing page snapshot; verify at signup, taxes/fees extra.",
+        "us_outbound_per_min_from": 0.005,
+        "verification": "PARENT_VERIFIED_SNAPSHOT"
+      },
+      "provider": "Telnyx Elastic SIP Trunking",
+      "required_inputs_from_erik": [
+        "account signup in provider portal",
+        "payment method in provider portal",
+        "DID choice (area code / number)",
+        "E911 service address registered in provider portal"
+      ],
+      "status": "NOT_CONTACTED"
+    },
+    {
+      "category": "carrier_sip_trunk",
+      "contact_route": "Self-serve signup in the SignalWire portal, then SIP trunk / number configuration; docs via the portal. No outreach has been made.",
+      "enables": "SSE-001 Stage 4-5 + Module 02 alternative carrier, plus a WebRTC path (FreeSWITCH heritage) if browser media is added later.",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "signalwire-sip-webrtc",
+      "notes": "Cheapest fixed-cost snapshot in this registry (local number + E911 = $1.25/mo). Credentials go in the PBX host configuration only.",
+      "official_url": "https://signalwire.com/pricing/rates",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "e911_per_month": 0.75,
+        "local_number_per_month": 0.5,
+        "pstn_local_inbound_per_min": 0.0066,
+        "pstn_local_outbound_per_min": 0.008,
+        "sip_webrtc_leg_per_min": 0.003,
+        "source_note": "Official SignalWire rates page snapshot; verify at signup, taxes/fees extra.",
+        "toll_free_number_per_month": 0.8,
+        "verification": "PARENT_VERIFIED_SNAPSHOT"
+      },
+      "provider": "SignalWire",
+      "required_inputs_from_erik": [
+        "account signup in provider portal",
+        "payment method in provider portal",
+        "DID choice (area code / number)",
+        "E911 service address registered in provider portal"
+      ],
+      "status": "NOT_CONTACTED"
+    },
+    {
+      "category": "carrier_sip_trunk",
+      "contact_route": "Self-serve prepaid signup in the VoIP.ms portal, then DID/sub-account (SIP registration) configuration; support via the portal. No outreach has been made.",
+      "enables": "SSE-001 Stage 4-5 + Module 02 budget, Asterisk-friendly prepaid SIP trunk/DID option.",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "voip-ms",
+      "notes": "Prepaid model caps exposure; set spending limits/alerts in the portal. SIP sub-account credentials go in the PBX host configuration only.",
+      "official_url": "https://voip.ms/pricing",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "did_per_month_from": 1.1,
+        "did_setup_from": 0.4,
+        "e911_per_did_month": 1.5,
+        "inbound_per_min": 0.009,
+        "minimum_deposit_reported": 15.0,
+        "outbound_per_min_from": 0.005,
+        "source_note": "Official VoIP.ms pricing page snapshot; verify at signup, taxes/fees extra. Minimum $15 prepaid deposit reported.",
+        "verification": "PARENT_VERIFIED_SNAPSHOT"
+      },
+      "provider": "VoIP.ms",
+      "required_inputs_from_erik": [
+        "account signup in provider portal",
+        "prepaid deposit / payment method in provider portal",
+        "DID choice (area code / number)",
+        "E911 service address registered in provider portal"
+      ],
+      "status": "NOT_CONTACTED"
+    },
+    {
+      "category": "carrier_sip_trunk",
+      "contact_route": "Self-serve signup in the Twilio console, then Elastic SIP Trunking configuration; support/docs via the console. No outreach has been made.",
+      "enables": "SSE-001 Stage 4-5 + Module 02 alternative authorized SIP trunk/DID (larger platform; origination/termination model).",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "twilio-elastic-sip",
+      "notes": "Emergency calling requires a registered emergency address per number; confirm current emergency-calling fees/penalties at signup.",
+      "official_url": "https://www.twilio.com/en-us/sip-trunking/pricing/us",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "local_number_per_month_approx": 1.15,
+        "origination_local_per_min_approx": "0.0034-0.0045",
+        "source_note": "Official Twilio US SIP trunking pricing page verified to resolve 2026-12-19 and shows US 48-states termination $0.0100/min; origination/number figures are parent snapshots from sources that conflict slightly, so recheck every figure at signup. Taxes/fees extra.",
+        "us_termination_48_states_per_min": 0.01,
+        "verification": "UNVERIFIED_RECHECK_AT_SIGNUP"
+      },
+      "provider": "Twilio Elastic SIP Trunking",
+      "required_inputs_from_erik": [
+        "account signup in provider portal",
+        "payment method in provider portal",
+        "DID choice (area code / number)",
+        "E911/emergency address registered in provider portal"
+      ],
+      "status": "NOT_CONTACTED"
+    },
+    {
+      "category": "pbx",
+      "contact_route": "Documentation/support route: official Asterisk documentation (ARI getting-started + Endpoints REST API). Self-install on Erik's host; no signup, no outreach.",
+      "enables": "SSE-001 Stage 5-9 + Modules 02/03/04: PBX/SIP call control and the read-only ARI status source the daemon adapter checks for registration/session/media. Fills the ARI_* daemon env vars.",
+      "env_vars_it_fills": [
+        "ARI_BASE_URL",
+        "ARI_USERNAME",
+        "ARI_PASSWORD",
+        "ARI_TRUNK_ENDPOINT"
+      ],
+      "external_actions_enabled": false,
+      "id": "asterisk-pbx-ari",
+      "notes": "See integrations/asterisk/ for placeholder pjsip/ari examples. ARI user must be read-only; the daemon issues GET status checks only and never originates calls. Adapter is UNVERIFIED against a live Asterisk.",
+      "official_url": "https://docs.asterisk.org/Configuration/Interfaces/Asterisk-REST-Interface-ARI/Getting-Started-with-ARI/",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "software_per_month": 0.0,
+        "source_note": "Asterisk software is open source; cost is the host Erik runs it on (existing hardware/VPS). Endpoints REST API reference: https://docs.asterisk.org/Asterisk_20_Documentation/API_Documentation/Asterisk_REST_Interface/Endpoints_REST_API/",
+        "verification": "OPEN_SOURCE_SELF_HOSTED"
+      },
+      "provider": "Asterisk (self-hosted, open source)",
+      "required_inputs_from_erik": [
+        "a host to run Asterisk (existing hardware or VPS)",
+        "carrier SIP trunk credentials entered in pjsip config on that host",
+        "read-only ARI user created in ari.conf on that host"
+      ],
+      "status": "NOT_PROVISIONED"
+    },
+    {
+      "category": "pbx",
+      "contact_route": "Documentation route: official FreeSWITCH developer documentation. Self-install; no signup, no outreach.",
+      "enables": "SSE-001 Module 02 alternative PBX/media server if Asterisk is not chosen; would need a new read-only status adapter before the daemon could verify it.",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "freeswitch-pbx",
+      "notes": "Alternative only; the implemented read-only adapter targets Asterisk ARI.",
+      "official_url": "https://developer.signalwire.com/freeswitch/",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "software_per_month": 0.0,
+        "source_note": "FreeSWITCH software is open source; cost is the host Erik runs it on.",
+        "verification": "OPEN_SOURCE_SELF_HOSTED"
+      },
+      "provider": "FreeSWITCH (self-hosted, open source)",
+      "required_inputs_from_erik": [
+        "a host to run FreeSWITCH",
+        "carrier SIP trunk credentials entered on that host"
+      ],
+      "status": "NOT_PROVISIONED"
+    },
+    {
+      "category": "webrtc_media",
+      "contact_route": "Documentation route: official WebRTC getting-started overview. No signup, no outreach.",
+      "enables": "SSE-001 Module 02 browser audio path (future): browser-to-PBX media via WebRTC/SRTP with STUN/TURN assistance.",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "webrtc-browser-media",
+      "notes": "Not required for the first SIP-trunk test call; listed so the media path has an enabling contact point.",
+      "official_url": "https://webrtc.org/getting-started/overview",
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "source_note": "WebRTC is an open standard. STUN is free/public; TURN must be self-hosted (e.g. coturn) or provider-supplied. No TURN credentials exist yet.",
+        "stun_per_month": 0.0,
+        "verification": "OPEN_STANDARD"
+      },
+      "provider": "WebRTC (browser media standard)",
+      "required_inputs_from_erik": [
+        "decision on TURN: self-host coturn or use provider-supplied TURN",
+        "TLS certificate for the signaling/media host"
+      ],
+      "status": "NOT_PROVISIONED"
+    },
+    {
+      "category": "cloud_daemon_host",
+      "contact_route": "Self-serve signup, then New Web Service from this repository (render.yaml auto-detected); support/docs via the dashboard. No outreach has been made.",
+      "enables": "SSE-001 Stage 1-3 + Module 01: always-on cloud host for the daemon (HTTPS/WSS endpoint + env secrets). render.yaml already in repo.",
+      "env_vars_it_fills": [
+        "DAEMON_ACCESS_TOKEN",
+        "OBSERVE_TOKEN",
+        "EVENT_SIGNING_KEY",
+        "ZENITH01_NODE_TOKEN",
+        "SOLAR02_NODE_TOKEN",
+        "ARI_BASE_URL",
+        "ARI_USERNAME",
+        "ARI_PASSWORD",
+        "ARI_TRUNK_ENDPOINT"
+      ],
+      "external_actions_enabled": false,
+      "id": "render-daemon-host",
+      "notes": "Free tier filesystem is ephemeral (ledger resets) and the service spins down when idle; fine for first tests, not production. official_url intentionally null: not verified in this build.",
+      "official_url": null,
+      "pricing_snapshot_usd": {
+        "always_on_from_per_month_approx": 7.0,
+        "as_of": "2026-12-19",
+        "free_tier_per_month": 0.0,
+        "source_note": "Snapshot checked Dec 2026 via secondary sources, not verified on an official pricing page: free web service spins down when idle; cheapest always-on ~$7/mo (0.5 CPU / 512MB). Recheck at signup; taxes/fees extra.",
+        "verification": "RECHECK_AT_SIGNUP"
+      },
+      "provider": "Render",
+      "required_inputs_from_erik": [
+        "account signup in provider portal",
+        "payment method if choosing an always-on plan",
+        "env secrets entered in the Render dashboard only"
+      ],
+      "status": "NOT_CONTACTED"
+    },
+    {
+      "category": "cloud_daemon_host",
+      "contact_route": "Self-serve signup, then fly launch / fly deploy from this repository; support/docs via the dashboard/CLI. No outreach has been made.",
+      "enables": "SSE-001 Stage 1-3 + Module 01 alternative cloud host for the daemon (HTTPS/WSS + secrets). fly.toml already in repo.",
+      "env_vars_it_fills": [
+        "DAEMON_ACCESS_TOKEN",
+        "OBSERVE_TOKEN",
+        "EVENT_SIGNING_KEY",
+        "ZENITH01_NODE_TOKEN",
+        "SOLAR02_NODE_TOKEN",
+        "ARI_BASE_URL",
+        "ARI_USERNAME",
+        "ARI_PASSWORD",
+        "ARI_TRUNK_ENDPOINT"
+      ],
+      "external_actions_enabled": false,
+      "id": "fly-io-daemon-host",
+      "notes": "Attach a volume for ledger persistence. official_url intentionally null: not verified in this build.",
+      "official_url": null,
+      "pricing_snapshot_usd": {
+        "as_of": "2026-12-19",
+        "small_machine_per_month_approx": 3.69,
+        "source_note": "Usage-based snapshot checked Dec 2026 via secondary sources: small machine ~$3.69/mo reported. Recheck at signup; taxes/fees extra.",
+        "verification": "RECHECK_AT_SIGNUP"
+      },
+      "provider": "Fly.io",
+      "required_inputs_from_erik": [
+        "account signup in provider portal",
+        "payment method in provider portal",
+        "env secrets set via fly secrets only"
+      ],
+      "status": "NOT_CONTACTED"
+    },
+    {
+      "category": "cloud_daemon_host",
+      "contact_route": "Existing account; Erik manages it himself in the IONOS panel. No new outreach in this build.",
+      "enables": "Existing webspace only: hosts the PHP MariaDB bridge (ionos_web/). It cannot run the Python daemon or Asterisk, so it does NOT enable SSE-001 Stages 1-5; listed to prevent that misreading.",
+      "env_vars_it_fills": [],
+      "external_actions_enabled": false,
+      "id": "ionos-existing-hosting",
+      "notes": "Per Erik's records: balance unpaid and AI Email Assistant cancellation pending (2026-12-18/19). Shared hosting only — PHP bridge path, never daemon/PBX host.",
+      "official_url": null,
+      "pricing_snapshot_usd": null,
+      "provider": "IONOS (existing HoustonSatanicCouncil.com hosting)",
+      "required_inputs_from_erik": [
+        "resolve existing account payment/cancellation items himself in the IONOS panel"
+      ],
+      "status": "EXISTING_ACCOUNT_PAYMENT_PENDING"
+    }
+  ],
+  "external_actions_enabled": false,
+  "module": "SSE-001",
+  "pricing_note": "Pricing snapshots checked 2026-12-19. Verify at signup; taxes/fees extra. Entries marked RECHECK_AT_SIGNUP or UNVERIFIED_RECHECK_AT_SIGNUP were not fully confirmed on an official pricing page.",
+  "purpose": "Enabling service contact points that empower accomplishing the SSE-001 objectives: the authorized carrier/PBX/host services Erik can sign up for himself to move from SIMULATION to independently verified production signaling. No provider has been contacted, no account created, and no money spent. Erik signs up himself in each provider portal; secrets go in the host environment only, never in chat or git.",
+  "registry": "service-contact-points",
+  "version": "1.0"
+}

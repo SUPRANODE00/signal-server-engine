@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D3M13N CAPSULECRAFT // SSE-001 Activation Training</title>
+<style>
+  :root{--bg:#080a0f;--panel:#101520;--border:#222c40;--cyan:#00f0ff;--amber:#ffaa00;--green:#00e676;--text:#dce4f2;--muted:#7a88a1}
+  *{box-sizing:border-box;font-family:'Courier New',monospace}
+  body{margin:0;background:var(--bg);color:var(--text);padding:16px;line-height:1.5}
+  .title{font-size:16px;font-weight:bold;color:var(--cyan);letter-spacing:1px;margin-bottom:12px}
+  .banner{background:rgba(255,170,0,.12);border:1px solid var(--amber);color:var(--amber);padding:10px 14px;font-weight:bold;margin-bottom:16px;font-size:12px}
+  .card{background:var(--panel);border:1px solid var(--border);padding:14px;border-radius:4px;margin-bottom:16px}
+  .card h2{margin:0 0 10px;font-size:14px;color:var(--cyan);text-transform:uppercase}
+  .card h3{margin:14px 0 6px;font-size:12px;color:var(--muted);text-transform:uppercase}
+  p,li{font-size:13px}
+  .note{font-size:12px;color:var(--muted)}
+  a{color:var(--cyan)}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th,td{text-align:left;padding:8px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--muted)}
+  pre{background:#080a0f;border:1px solid var(--border);padding:10px;overflow-x:auto;font-size:12px}
+  .pass{color:var(--green);font-weight:bold}
+  .pending{color:var(--amber);font-weight:bold}
+</style>
+</head>
+<body>
+<div class="title">D3M13N 𖤐 CAPSULECRAFT // SIGNAL-SERVER-ENGINE — SSE-001 ACTIVATION TRAINING</div>
+<p class="note">By Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT. Module SSE-001, version 1.0: convert simulated signaling into independently verifiable, real-world signaling and connection status.</p>
+<div class="banner">[HONEST STATUS] PHASE A+B CODE COMPLETE // PHASE C PENDING: Erik provisioning an authorized SIP trunk/PBX + cloud host + env secrets entered in the host only. MODE TODAY: SIMULATION // CONNECTION_VERIFIED: FALSE (NO CARRIER TRUNK) // external_actions_enabled=false</div>
+<p><a href="index.html">← Back to dashboard</a></p>
+
+<div class="card">
+<h2>Current state vs required state</h2>
+<p>The dashboard interface is a browser simulation: ZENITH-01 (clockwise origin) and SOLAR-02 (counterclockwise reciprocal) generate their own events (<code>SIMULATION_ENGINE</code>, <code>CONNECTION_VERIFIED: FALSE</code>, no carrier trunk). A WebSocket can transport signaling and telemetry, but actual telephone connectivity requires an authorized communications provider or PBX/SIP infrastructure. The interface must never independently declare a connection active.</p>
+<div class="table-wrap"><table>
+<tr><th>Component</th><th>Current condition</th><th>Required condition</th></tr>
+<tr><td>GitHub Pages frontend</td><td class="pass">Operational</td><td>Retain</td></tr>
+<tr><td>Browser engine</td><td>Simulated (labelled test mode)</td><td>Real signaling client (ticket-authenticated WS)</td></tr>
+<tr><td>ZENITH-01 / SOLAR-02</td><td>Simulated ACTIVE in browser</td><td>Backend-confirmed state via node registry</td></tr>
+<tr><td>Cloud daemon</td><td>Code complete, not deployed by this build</td><td>Deployed and authenticated</td></tr>
+<tr><td>WebSocket</td><td>Example address only in placeholder</td><td>Actual secure wss endpoint</td></tr>
+<tr><td>Carrier trunk</td><td class="pending">Absent — NOT_PROVISIONED</td><td>Authorized SIP trunk (Erik signs up)</td></tr>
+<tr><td>Event ledger</td><td>Server-side hash chain + optional HMAC signing</td><td>Backend-sourced signed events</td></tr>
+<tr><td>Latency / jitter / packet loss</td><td>Simulated values labelled SIMULATED; unavailable = UNAVAILABLE</td><td>Measured network/RTP statistics</td></tr>
+</table></div>
+</div>
+
+<div class="card">
+<h2>Target architecture</h2>
+<pre>D3M13N CAPSULECRAFT
+        |
+   GITHUB PAGES FRONTEND UI
+        |  HTTPS / WSS (ticket-authenticated)
+   CLOUD DAEMON SIGNAL ENGINE
+        |  AUTHENTICATION / API
+   SIP / WEBRTC
+        |
+   PBX / SBC  (Asterisk, read-only ARI status)
+        |
+   SIP TRUNK
+        |
+   AUTHORIZED CARRIER
+        |
+   REAL ENDPOINTS
+
+ZENITH-01 (CLOCKWISE ORIGIN)      SOLAR-02 (COUNTERCLOCKWISE RECIPROCAL)
+        \        REAL SIGNALING        /
+         ---&gt; CENTRAL SIGNAL GOVERNANCE &lt;---</pre>
+<p>Both nodes receive state from the same authoritative signaling infrastructure. Polarity/rotation labels are architectural; they do not create electrical polarity, electromagnetic fields, or communications channels.</p>
+</div>
+
+<div class="card">
+<h2>Three operating modes (Module 06)</h2>
+<div class="table-wrap"><table>
+<tr><th>Mode</th><th>Meaning</th><th>CONNECTION_VERIFIED</th></tr>
+<tr><td>SIMULATION</td><td>Browser test mode or unauthenticated; carrier not connected</td><td>FALSE</td></tr>
+<tr><td>CLOUD_CONNECTED</td><td>Daemon authenticated; carrier NOT VERIFIED</td><td>FALSE</td></tr>
+<tr><td>PRODUCTION</td><td>Daemon authenticated + carrier registered + session established + media verified + simulation false</td><td>TRUE (only here)</td></tr>
+</table></div>
+<p>Controls: <strong>Connect Daemon</strong> authenticates with the real cloud daemon (single-use ticket). <strong>Browser Sim Mode</strong> is an explicitly labelled test mode. <strong>Pause Display</strong> pauses display updates only, never actual calls.</p>
+</div>
+
+<div class="card">
+<h2>Node state machine (Module 03)</h2>
+<pre>OFFLINE -&gt; CONNECTING -&gt; REGISTERED -&gt; IDLE -&gt; DIALING -&gt; RINGING
+        -&gt; ANSWERED -&gt; ACTIVE -&gt; HOLD -&gt; DISCONNECTED
+Terminal: FAILED / REJECTED / UNAUTHORIZED / TIMEOUT</pre>
+<p><strong>REGISTERED</strong> means the communications endpoint registered successfully (the registry rejects REGISTERED without carrier registration). <strong>ACTIVE</strong> means an actual session has been established — the PBX/provider must confirm the answered session, and media must be independently verified. Node claims of ACTIVE/ANSWERED/HOLD without a carrier-confirmed session are rejected with <code>ACTIVE_WITHOUT_CARRIER_SESSION</code>.</p>
+</div>
+
+<div class="card">
+<h2>Modules 01–08</h2>
+<h3>Module 01 — Replace simulation with authoritative signaling</h3>
+<p>GitHub Pages cannot host a continuously running server. The daemon (<code>api/daemon_server.py</code>, FastAPI + WebSocket) runs on a separate cloud host with TLS, authenticated clients, and a persistent ledger. Endpoint shape: <code>wss://your-domain.example/ws/telemetry</code> — an example, never a production endpoint.</p>
+<h3>Module 02 — Actual communications infrastructure</h3>
+<p>Provision an authorized SIP account/trunk and PBX (Asterisk or FreeSWITCH), configure authentication, verify signaling and media, and record provider-confirmed events. A successful WebSocket connection alone does not satisfy this. Official docs: <a href="https://docs.asterisk.org/">Asterisk</a>, <a href="https://developer.signalwire.com/freeswitch/">FreeSWITCH</a>, <a href="https://webrtc.org/getting-started/overview">WebRTC</a>.</p>
+<h3>Module 03 — ZENITH-01 and SOLAR-02 as real nodes</h3>
+<p>Each node authenticates independently with its own env token (<code>ZENITH01_NODE_TOKEN</code> / <code>SOLAR02_NODE_TOKEN</code>), heartbeats through <code>POST /api/nodes/{node_id}/heartbeat</code>, and follows the shared state machine above.</p>
+<h3>Module 04 — Real telemetry</h3>
+<p>Session/node IDs from the PBX and authenticated registry; signaling latency from measured round trips; jitter/packet loss from RTP statistics; duration from a monotonic server clock. Unavailable measurements stay null and display UNAVAILABLE — never substituted with zero, never derived outside labelled simulation.</p>
+<h3>Module 05 — Trustworthy event ledger</h3>
+<p>Server-side timestamps, authenticated origin, hash chaining (<code>previous_hash</code> / <code>event_hash</code>), and HMAC-SHA256 signatures when <code>EVENT_SIGNING_KEY</code> is configured (explicitly <code>UNSIGNED_NO_KEY</code> otherwise). Hashing alone does not prove an event happened; the authoritative source does. The browser cannot manufacture authoritative ACTIVE events.</p>
+<h3>Module 06 — Browser controls and modes</h3>
+<p>See the three-mode table above. Production appears only when every backend verification check passes.</p>
+<h3>Module 07 — Production deployment sequence</h3>
+<div class="table-wrap"><table>
+<tr><th>Stage</th><th>Action</th><th>Completion evidence</th></tr>
+<tr><td>1</td><td>Create cloud server</td><td>Running service</td></tr>
+<tr><td>2</td><td>Configure domain and TLS</td><td>Valid HTTPS/WSS</td></tr>
+<tr><td>3</td><td>Deploy WebSocket daemon</td><td>Authenticated connection</td></tr>
+<tr><td>4</td><td>Provision SIP provider</td><td>Authorized trunk</td></tr>
+<tr><td>5</td><td>Configure PBX</td><td>Successful registration</td></tr>
+<tr><td>6</td><td>Connect ZENITH-01</td><td>Authenticated endpoint</td></tr>
+<tr><td>7</td><td>Connect SOLAR-02</td><td>Authenticated endpoint</td></tr>
+<tr><td>8</td><td>Execute test call (authorized destination Erik owns)</td><td>Provider/PBX confirmation</td></tr>
+<tr><td>9</td><td>Verify media</td><td>RTP/SRTP statistics</td></tr>
+<tr><td>10</td><td>Implement event ledger</td><td>Signed backend events</td></tr>
+<tr><td>11</td><td>Replace frontend simulation</td><td>Backend-sourced states</td></tr>
+<tr><td>12</td><td>Conduct acceptance testing</td><td>Verified production status</td></tr>
+</table></div>
+<h3>Module 08 — Production verification tests</h3>
+<div class="table-wrap"><table>
+<tr><th>Test</th><th>Expected result</th></tr>
+<tr><td>Cloud daemon unavailable</td><td>OFFLINE</td></tr>
+<tr><td>Invalid credentials</td><td>UNAUTHORIZED</td></tr>
+<tr><td>WebSocket connected, no carrier</td><td>CLOUD_CONNECTED</td></tr>
+<tr><td>SIP registration successful</td><td>REGISTERED</td></tr>
+<tr><td>No active call</td><td>IDLE</td></tr>
+<tr><td>Call initiated / ringing / answered</td><td>DIALING / RINGING / ANSWERED</td></tr>
+<tr><td>Media established</td><td>MEDIA_VERIFIED</td></tr>
+<tr><td>Call terminated</td><td>DISCONNECTED</td></tr>
+<tr><td>Carrier unavailable</td><td>CARRIER_UNAVAILABLE</td></tr>
+</table></div>
+<p><strong>Mandatory negative test:</strong> attempting to make the browser display ACTIVE / SIMULATION: FALSE / CONNECTION_VERIFIED: TRUE while the backend is disconnected must be <strong>REJECTED</strong> — the dashboard renders such a claim as UNVERIFIED CLAIM REJECTED and never turns the badge green. The browser cannot override authoritative server state.</p>
+</div>
+
+<div class="card">
+<h2>Acceptance checklist (§11)</h2>
+<ul>
+<li>Cloud daemon running — <span class="pending">PENDING deployment</span> (code complete)</li>
+<li>WebSocket authentication works — <span class="pass">implemented</span> (ticket + header auth; needs deployed token)</li>
+<li>Carrier infrastructure provisioned — <span class="pending">PENDING Erik signup</span></li>
+<li>SIP registration successful — <span class="pending">PENDING</span></li>
+<li>ZENITH-01 / SOLAR-02 authenticate independently — <span class="pass">implemented</span> (needs node tokens + heartbeats)</li>
+<li>Real signaling events received — <span class="pending">PENDING carrier/PBX</span></li>
+<li>Test session established — <span class="pending">PENDING</span></li>
+<li>Media connectivity verified — <span class="pending">PENDING</span></li>
+<li>Telemetry from actual measurements — <span class="pass">enforced</span> (null when unavailable)</li>
+<li>Event ledger generated server-side — <span class="pass">implemented</span></li>
+<li>Digital signatures verifiable — <span class="pass">implemented</span> (needs EVENT_SIGNING_KEY)</li>
+<li>Simulation cannot impersonate production — <span class="pass">enforced + tested</span></li>
+<li>Disconnecting infrastructure changes displayed state — <span class="pass">implemented</span> (status re-checked per request)</li>
+</ul>
+<p class="note">Live checklist: <code>GET /api/activation/status</code> on the daemon, and the activation panel on the <a href="index.html">dashboard</a>.</p>
+</div>
+
+<div class="card">
+<h2>Enabling service contact points</h2>
+<p>The essential services that empower accomplishing the objectives. Machine-readable registry: <code>registry/service-contact-points.json</code>, served read-only at <code>GET /api/service-contact-points</code>. <strong>No provider has been contacted, no account created, and no money spent.</strong> Erik signs up himself in each provider portal; secrets go in the host environment only, never chat or git. Pricing snapshots checked 2026-12-19 — verify at signup, taxes/fees extra.</p>
+<div class="table-wrap"><table>
+<tr><th>Contact point</th><th>Enables</th><th>Pricing snapshot (USD)</th><th>Status</th></tr>
+<tr><td><a href="https://telnyx.com/pricing/elastic-sip">Telnyx Elastic SIP Trunking</a></td><td>Authorized SIP trunk + DID for Asterisk registration (Stages 4–5)</td><td>US outbound from $0.005/min; inbound local from $0.0032/min; numbers from $1.00/mo; emergency calling $1.50/mo/number; self-serve signup</td><td>NOT_CONTACTED</td></tr>
+<tr><td><a href="https://signalwire.com/pricing/rates">SignalWire</a></td><td>Alternative carrier + WebRTC path (FreeSWITCH heritage)</td><td>SIP/WebRTC leg $0.0030/min; PSTN local inbound $0.0066/min, outbound $0.0080/min; local number $0.50/mo; E911 $0.75/mo</td><td>NOT_CONTACTED</td></tr>
+<tr><td><a href="https://voip.ms/pricing">VoIP.ms</a></td><td>Budget prepaid Asterisk-friendly trunk/DID</td><td>DIDs from $1.10/mo (+$0.40 setup); outbound from $0.005/min; inbound $0.009/min; E911 $1.50/mo/DID; $15 minimum deposit reported</td><td>NOT_CONTACTED</td></tr>
+<tr><td><a href="https://www.twilio.com/en-us/sip-trunking/pricing/us">Twilio Elastic SIP Trunking</a></td><td>Alternative authorized trunk/DID</td><td>US termination (48 states) $0.0100/min; origination/number figures UNVERIFIED_RECHECK_AT_SIGNUP</td><td>NOT_CONTACTED</td></tr>
+<tr><td><a href="https://docs.asterisk.org/Configuration/Interfaces/Asterisk-REST-Interface-ARI/Getting-Started-with-ARI/">Asterisk PBX + ARI</a></td><td>PBX/SIP call control; read-only ARI status fills ARI_BASE_URL / ARI_USERNAME / ARI_PASSWORD / ARI_TRUNK_ENDPOINT</td><td>Open source, self-hosted ($0 software)</td><td>NOT_PROVISIONED</td></tr>
+<tr><td><a href="https://developer.signalwire.com/freeswitch/">FreeSWITCH</a></td><td>Alternative PBX/media server</td><td>Open source, self-hosted</td><td>NOT_PROVISIONED</td></tr>
+<tr><td><a href="https://webrtc.org/getting-started/overview">WebRTC</a></td><td>Browser media path; STUN free/public, TURN self-hosted (coturn) or provider-supplied — no TURN credentials exist yet</td><td>Open standard</td><td>NOT_PROVISIONED</td></tr>
+<tr><td>Render (render.yaml in repo)</td><td>Cloud daemon host: HTTPS/WSS endpoint + env secrets</td><td>Free tier spins down when idle; cheapest always-on ~$7/mo — RECHECK_AT_SIGNUP</td><td>NOT_CONTACTED</td></tr>
+<tr><td>Fly.io (fly.toml in repo)</td><td>Alternative cloud daemon host</td><td>Usage-based; small machine ~$3.69/mo reported — RECHECK_AT_SIGNUP</td><td>NOT_CONTACTED</td></tr>
+<tr><td>IONOS (existing HoustonSatanicCouncil.com hosting)</td><td>PHP MariaDB bridge only — shared hosting cannot run the Python daemon or Asterisk</td><td>Existing account; payment/cancellation items pending Erik</td><td>EXISTING_ACCOUNT_PAYMENT_PENDING</td></tr>
+</table></div>
+
+<h3>Cheapest viable path to first verified test (estimate)</h3>
+<p>Prepaid/self-serve carrier + 1 local DID + E911 + free/starter daemon host + self-hosted Asterisk. From the snapshots above: carrier fixed first month $1.25 (SignalWire number+E911) to $3.00 (VoIP.ms DID+setup+E911), plus ~$0.50 test-minutes allowance, plus daemon host $0 (free, spins down) to ~$7/mo (always-on), plus $0 Asterisk software. <strong>Estimated first month: ~$1.75–$10.50</strong>, labelled estimate — verify at signup, taxes/fees extra. Prepaid deposits (e.g. VoIP.ms $15 reported) are cash outlay/credit, not consumed cost, and are excluded.</p>
+
+<h3>Signup checklist — exact items to request/configure at the provider</h3>
+<ol>
+<li>SIP registration credentials vs IP authentication — choose registration (username/password) for a dynamic-IP PBX, or IP authentication for a static-IP host; record which, in the PBX config only.</li>
+<li>TLS/SRTP transport enabled for signaling and media where the provider supports it.</li>
+<li>One local DID assigned to the trunk (area code Erik chooses).</li>
+<li>E911 service address registered for that DID in the provider portal (values entered there only).</li>
+<li>Outbound caller ID set to the DID; ask about STIR/SHAKEN attestation level for outbound calls.</li>
+<li>Spending limits and balance/usage alerts configured before any test call.</li>
+<li>Test destination = a number Erik owns (his own phone), for inbound and outbound verification.</li>
+<li>Carrier credentials entered only in the Asterisk pjsip config on the PBX host; daemon env secrets (DAEMON_ACCESS_TOKEN, EVENT_SIGNING_KEY, node tokens, ARI_*) entered only in the daemon host environment.</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>Final examination (§13)</h2>
+<ol>
+<li>Start the cloud daemon.</li>
+<li>Authenticate ZENITH-01.</li>
+<li>Authenticate SOLAR-02.</li>
+<li>Register the authorized communications trunk.</li>
+<li>Initiate a test session (authorized destination Erik owns).</li>
+<li>Receive actual signaling events.</li>
+<li>Verify the established session.</li>
+<li>Measure actual telemetry.</li>
+<li>Record signed events.</li>
+<li>Disconnect the session.</li>
+<li>Verify the final DISCONNECTED state.</li>
+<li>Restart and independently repeat.</li>
+</ol>
+<p>Graduation requirement: demonstrate actual infrastructure connectivity, not merely an ACTIVE indicator. Production activation stays disabled until the backend passes its verification tests.</p>
+<p><a href="index.html">← Back to dashboard</a></p>
+</div>
+</body>
+</html>

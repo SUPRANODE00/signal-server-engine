@@ -1,0 +1,20 @@
+; D3M13N 𖤐 CAPSULECRAFT — Asterisk ARI example (SSE-001 Phase C)
+; By Erik Ivan Rivera, DBA D3M13N 𖤐 CAPSULECRAFT.
+;
+; PLACEHOLDERS ONLY (REPLACE_ME). Copy to the PBX host and fill real
+; values ON THAT HOST ONLY. The daemon's ARI user must be READ-ONLY:
+; the daemon issues GET status checks only and never originates calls.
+; external_actions_enabled=false.
+
+[general]
+enabled=yes
+pretty=yes
+; Restrict ARI to trusted networks / reverse proxy with TLS.
+; allowed_origins=REPLACE_ME_DAEMON_ORIGIN
+
+; Read-only user for the daemon adapter (ARI_USERNAME / ARI_PASSWORD).
+; read_only=yes denies write operations for this user.
+[REPLACE_ME_ARI_READONLY_USER]
+type=user
+read_only=yes
+password=REPLACE_ME_ARI_PASSWORD
