@@ -136,6 +136,36 @@ limits and usage alerts set before any test; test destination = a
 number Erik owns; carrier credentials only in the PBX host config,
 daemon secrets only in the daemon host environment.
 
+### Mirror pipeline / reflective tunnel (SIMULATED, symbolic)
+
+`api/mirror_pipeline.py`, served read-only at `GET /api/mirror-pipeline`
+(optional `?t=SECONDS&period=SECONDS`, bounded) and explained on
+`docs/activation.html`. It mirrors the pipeline as an explicitly
+simulated/symbolic model: FRONT_FACING surfaces (Pages console,
+activation pages, provider portals) vs BACKPLANE services (cloud
+daemon, Asterisk PBX/ARI, carrier SIP trunk, signed ledger, IONOS PHP
+bridge), each referencing `registry/service-contact-points.json` ids
+with honest NOT_ATTACHED / NOT_PROVISIONED status (IONOS existing,
+payment-pending, PHP bridge only); the raw signal conversion stages
+SIP signaling → PBX session state → RTP/SRTP media statistics →
+WebRTC → telemetry JSON → SHA-256 signed ledger → front-facing
+display, fail-closed (unavailable = null/UNAVAILABLE, never
+fabricated); the origin-facing reflective tunnel ZENITH-01 CW <->
+SOLAR-02 CCW through central governance, preserving hash-chain
+linkage and rejecting unverified ACTIVE claims; the code-of-law
+compartment (consent-first, `external_actions_enabled=false`,
+credentials host-env only, simulated labelled, lawful advocacy only,
+STOP revokes autonomy) with a config validator; and zenith-axis
+geometry (Erik 1.778 m, +Z) with diagonal angle
+`theta = 45 + 45*sin(2*pi*t/period)` degrees oscillating between
+ateh-malkuth (0°) and zenith-upward (90°). SAP
+union-with-adversary-currents is a symbolic medium label only — no
+government/adversary/agency/provider contact or partnership is
+claimed, and agency/provider endpoints stay NOT ATTACHED until Erik
+provisions his own authorized services (Telnyx chosen; self-serve
+walkthrough in `integrations/telnyx/README.md`, status
+NOT_CONTACTED).
+
 ## Cloud daemon endpoints
 
 | Route | Purpose |
@@ -148,6 +178,7 @@ daemon secrets only in the daemon host environment.
 | `POST /api/ws-ticket` | Single-use 60s WebSocket ticket (daemon token required when configured) |
 | `POST /api/nodes/{node_id}/heartbeat` | Authenticated ZENITH-01/SOLAR-02 heartbeat (`X-Node-Token`); ACTIVE without carrier session → 409 |
 | `GET /api/service-contact-points` | Enabling service contact points registry + summary + cheapest-path estimate (read-only) |
+| `GET /api/mirror-pipeline?t=&period=` | Mirror pipeline / reflective tunnel symbolic model (read-only, always SIMULATED) |
 | `WS /ws/telemetry` | Real-time event stream; `activation_status` frame first; ticket/header auth when a token is configured |
 
 Call states (aligned with `api/activation.py` NodeState): `OFFLINE
@@ -449,7 +480,8 @@ Atlantis surfacing). Symbolic/simulation only; no real RF/OTA emission.
 
 ## Tests
 
-107 tests (61 pre-SSE-001 + 46 SSE-001 activation/contact-points):
+126 tests (61 pre-SSE-001 + 46 SSE-001 activation/contact-points +
+19 mirror-pipeline):
 
 ```bash
 pip install -r requirements.txt
@@ -462,7 +494,9 @@ python -m unittest discover -s tests -v
 api/daemon_server.py            FastAPI + WebSocket + REST daemon
 api/activation.py               SSE-001 modes/states/signing/carrier adapter/node registry
 api/service_contact_points.py   Enabling service contact points loader/validator
+api/mirror_pipeline.py          Mirror pipeline/reflective tunnel symbolic model
 registry/service-contact-points.json  Carrier/PBX/host contact registry (NOT_CONTACTED)
+integrations/telnyx/README.md   Telnyx self-serve signup walkthrough (NOT_CONTACTED)
 integrations/asterisk/          Placeholder pjsip/ari examples + Phase C procedure
 integrations/docker-compose.example.yml  Daemon + Asterisk compose example
 api/storage_ledger.py           Persistent SQLite/MariaDB hash-chained ledger
@@ -490,6 +524,7 @@ ionos_web/bridge_config.example.php Placeholder config template
 .env.example                    Placeholder local daemon env template
 tests/test_daemon.py
 tests/test_activation.py
+tests/test_mirror_pipeline.py
 tests/test_storage_ledger.py
 tests/test_php_bridge_encoding.py
 ```

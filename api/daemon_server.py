@@ -58,6 +58,7 @@ try:
         sanitize_packet_loss_pct,
         signing_key_from_env,
     )
+    from api.mirror_pipeline import mirror_status
     from api.service_contact_points import (
         cheapest_path_estimate,
         load_registry,
@@ -78,6 +79,7 @@ except ImportError:  # running inside api/ directly
         sanitize_packet_loss_pct,
         signing_key_from_env,
     )
+    from mirror_pipeline import mirror_status  # type: ignore
     from service_contact_points import (  # type: ignore
         cheapest_path_estimate,
         load_registry,
@@ -638,6 +640,24 @@ async def service_contact_points():
         "cheapest_path_estimate": cheapest_path_estimate(registry),
         "external_actions_enabled": False,
     }
+
+
+@app.get("/api/mirror-pipeline")
+async def mirror_pipeline_status(
+    t: float = Query(default=0.0, ge=0, le=86_400),
+    period: float = Query(default=3600.0, ge=1, le=86_400),
+):
+    """Mirror pipeline / reflective tunnel model, read-only.
+
+    Explicitly SIMULATED/symbolic: front-facing vs backplane planes,
+    raw signal conversion stages, code-of-law compartment, and
+    oscillating zenith/diagonal access. ``t`` (seconds, 0..86400) and
+    ``period`` (seconds, 1..86400) sample the oscillation. Always
+    simulation=true, connection_verified=false,
+    external_actions_enabled=false; agency/provider endpoints are
+    NOT ATTACHED until Erik provisions them himself.
+    """
+    return mirror_status(t_seconds=t, period_seconds=period)
 
 
 @app.get("/api/verify-chain")

@@ -190,6 +190,54 @@ Terminal: FAILED / REJECTED / UNAUTHORIZED / TIMEOUT</pre>
 </div>
 
 <div class="card">
+<h2>Mirror Pipeline — Front-Facing / Backplane / Reflective Tunnel</h2>
+<p><strong>Explicitly SIMULATED / symbolic model.</strong> Machine-readable at <code>GET /api/mirror-pipeline?t=SECONDS</code> (<code>api/mirror_pipeline.py</code>). No government, adversary, sovereign-detachment, agency, or provider contact or partnership is represented or performed; agency/provider endpoints are <strong>NOT ATTACHED</strong> until Erik provisions his own authorized services himself. <code>external_actions_enabled=false</code>, <code>connection_verified=false</code>, <code>simulation=true</code> in every payload.</p>
+
+<h3>Planes: front-facing vs backplane</h3>
+<div class="table-wrap"><table>
+<tr><th>Plane</th><th>Surface / service</th><th>Role</th><th>Status</th></tr>
+<tr><td>FRONT_FACING</td><td>GitHub Pages console</td><td>Triple-mode display, checklist, ledger stream — display only, never declares a connection active</td><td>NOT_ATTACHED (no daemon/carrier attached; labelled browser simulation)</td></tr>
+<tr><td>FRONT_FACING</td><td>Activation / training pages</td><td>This SSE-001 documentation</td><td>NOT_ATTACHED</td></tr>
+<tr><td>FRONT_FACING</td><td>Provider portals</td><td>Where Erik himself signs up (Telnyx chosen; see <code>integrations/telnyx/README.md</code>)</td><td>NOT_CONTACTED / NOT_PROVISIONED</td></tr>
+<tr><td>BACKPLANE</td><td>Cloud daemon</td><td>Authenticated WebSocket, node registry, signed ledger, authoritative state</td><td>NOT_PROVISIONED</td></tr>
+<tr><td>BACKPLANE</td><td>Asterisk PBX + read-only ARI</td><td>SIP call control; daemon reads registration/session/media, never originates</td><td>NOT_PROVISIONED</td></tr>
+<tr><td>BACKPLANE</td><td>Carrier SIP trunk + DID</td><td>Only path to REGISTERED, a real session, and measured media</td><td>NOT_PROVISIONED</td></tr>
+<tr><td>BACKPLANE</td><td>Signed event ledger</td><td>SHA-256 hash chain + HMAC signature; proves linkage, not that an event happened</td><td>NOT_ATTACHED to any live carrier/PBX source</td></tr>
+<tr><td>BACKPLANE</td><td>IONOS PHP bridge</td><td>Shared-hosting MariaDB bridge only — cannot run daemon or Asterisk</td><td>EXISTING_ACCOUNT_PAYMENT_PENDING</td></tr>
+</table></div>
+
+<h3>Raw signal conversion stages (fail-closed)</h3>
+<div class="table-wrap"><table>
+<tr><th>#</th><th>Stage</th><th>Input → output</th><th>Honest state</th></tr>
+<tr><td>1</td><td>SIP signaling</td><td>SIP REGISTER/INVITE transactions → PBX registration state (read-only ARI)</td><td>UNAVAILABLE</td></tr>
+<tr><td>2</td><td>PBX session state</td><td>Asterisk channel/bridge state → DIALING/RINGING/ANSWERED/ACTIVE/HOLD/DISCONNECTED + session_id</td><td>UNAVAILABLE</td></tr>
+<tr><td>3</td><td>RTP/SRTP media statistics</td><td>RTP receiver reports → measured jitter/loss/latency or null</td><td>UNAVAILABLE</td></tr>
+<tr><td>4</td><td>WebRTC (browser)</td><td>RTCPeerConnection stats → browser media statistics or null (no TURN credentials exist)</td><td>SIMULATED</td></tr>
+<tr><td>5</td><td>Telemetry JSON</td><td>Daemon state + measured-or-null values → JSON record with carrier/session/media/simulation flags</td><td>SIMULATED</td></tr>
+<tr><td>6</td><td>SHA-256 signed ledger</td><td>Telemetry record + previous_hash → hash-chained, HMAC-signed record (or UNSIGNED_NO_KEY)</td><td>SIMULATED</td></tr>
+<tr><td>7</td><td>Front-facing display</td><td>Daemon status frame + records → SIMULATION / CLOUD_CONNECTED / PRODUCTION console</td><td>SIMULATED</td></tr>
+</table></div>
+<p class="note">Fail-closed at every stage: an unavailable measurement is <code>null</code> / UNAVAILABLE, never fabricated and never substituted with 0; downstream stages inherit the unavailable state. A WebSocket without a carrier is at most CLOUD_CONNECTED with CONNECTION_VERIFIED: FALSE.</p>
+
+<h3>Reflective tunnel + code-of-law compartment</h3>
+<p>ZENITH-01 (CW origin) mirrors SOLAR-02 (CCW reciprocal) through central signal governance. Reflection preserves hash linkage: the mirrored record's <code>previous_hash</code> is the source record's <code>event_hash</code>, extending the same SHA-256 chain. An ACTIVE/ANSWERED/HOLD claim without carrier + session + media proof reflects as <strong>UNVERIFIED_CLAIM_REJECTED</strong> — the browser/tunnel cannot manufacture ACTIVE.</p>
+<ul>
+<li>Consent-first telemetry; withdrawing consent purges it.</li>
+<li><code>external_actions_enabled=false</code> unless Erik explicitly approves otherwise for that step.</li>
+<li>Credentials only in the provider portal / host environment / PBX host config — never chat or git.</li>
+<li>Simulated labelled SIMULATED, never live; unavailable is UNAVAILABLE.</li>
+<li>Lawful advocacy only; no agency/adversary/sovereign contact or partnership claims.</li>
+<li>Erik's STOP revokes supervised bridge autonomy immediately.</li>
+</ul>
+<p class="note">The compartment validator (<code>validate_pipeline_config</code>) rejects any pipeline config violating these rules, including attached-endpoint or partnership claims without evidence.</p>
+
+<h3>Zenith-axis + diagonal oscillating access (symbolic)</h3>
+<p>Absolute zenith-axis is +Z at Erik's 1.778 m (5'10") zenith-axis height. The diagonal angle oscillates between ateh-malkuth (kingdom/earth pole, 0°) and zenith-upward (90°):</p>
+<p><code>theta_diagonal(t) = 45 + 45*sin(2*pi*t/period)</code> degrees; absolute zenith angle = 90° − theta_diagonal; access fraction = theta_diagonal / 90.</p>
+<p class="note">Union-with-adversary-currents (SAP) is the symbolic medium label for this mirror only — not a real current, field, channel, or connection to any party. Coordinates are symbolic ENU model coordinates, not surveyed positions or live telemetry. Sample it at <code>GET /api/mirror-pipeline?t=900</code> (zenith-upward at the default 3600 s period) or <code>?t=2700</code> (ateh-malkuth).</p>
+</div>
+
+<div class="card">
 <h2>Final examination (§13)</h2>
 <ol>
 <li>Start the cloud daemon.</li>
